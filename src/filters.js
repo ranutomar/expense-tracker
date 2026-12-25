@@ -1,3 +1,23 @@
+import { getTodayISO } from './expense.js';
+
+export function getDatePresetRange(preset, now = new Date()) {
+  const today = getTodayISO(now);
+  if (preset === 'this-month') {
+    return { dateFrom: `${today.slice(0, 7)}-01`, dateTo: today };
+  }
+  if (preset === 'last-7') {
+    const dt = new Date(now);
+    dt.setDate(dt.getDate() - 6);
+    return { dateFrom: getTodayISO(dt), dateTo: today };
+  }
+  if (preset === 'last-30') {
+    const dt = new Date(now);
+    dt.setDate(dt.getDate() - 29);
+    return { dateFrom: getTodayISO(dt), dateTo: today };
+  }
+  return { dateFrom: '', dateTo: '' };
+}
+
 export function createDefaultFilters() {
   return {
     query: '',

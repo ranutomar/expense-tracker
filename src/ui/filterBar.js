@@ -1,5 +1,6 @@
 import { escapeHtml } from '../format.js';
 import { PAYMENT_METHODS } from '../expense.js';
+import { getDatePresetRange } from '../filters.js';
 
 export function renderFilterBar(container, { filters, categories = [], onChange }) {
   if (!container) return;
@@ -48,6 +49,26 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
               </select>
             </div>
           </div>
+
+          <div class="filter-row">
+            <div class="field">
+              <label for="filter-from">From date</label>
+              <input id="filter-from" name="dateFrom" type="date" value="${escapeHtml(filters.dateFrom)}">
+            </div>
+            <div class="field">
+              <label for="filter-to">To date</label>
+              <input id="filter-to" name="dateTo" type="date" value="${escapeHtml(filters.dateTo)}">
+            </div>
+            <div class="field">
+              <span class="filter-label">Quick dates</span>
+              <div class="preset-chips" role="group" aria-label="Quick date presets">
+                <button type="button" class="chip-btn" data-date-preset="this-month">This month</button>
+                <button type="button" class="chip-btn" data-date-preset="last-7">Last 7d</button>
+                <button type="button" class="chip-btn" data-date-preset="last-30">Last 30d</button>
+                <button type="button" class="chip-btn" data-date-preset="all">All</button>
+              </div>
+            </div>
+          </div>
         </form>
       </search>
     </div>
@@ -63,11 +84,21 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
     }, 150);
   });
 
-  for (const id of ['filter-category', 'filter-payment', 'filter-sort']) {
+  for (const id of ['filter-category', 'filter-payment', 'filter-sort', 'filter-from', 'filter-to']) {
     container.querySelector(`#${id}`)?.addEventListener('change', (e) => {
       onChange({ ...filters, [e.target.name]: e.target.value });
     });
   }
+
+  form?.addEventListener('click', (e) => {
+    const presetBtn = e.target.closest('button[data-date-preset]');
+    if (!presetBtn) return;
+    const range = getDatePresetRange(presetBtn.dataset.datePreset);
+    const next = { ...filters, ...range };
+    form.elements.dateFrom.value = next.dateFrom;
+    form.elements.dateTo.value = next.dateTo;
+    onChange(next);
+  });
 
   form?.addEventListener('submit', (e) => e.preventDefault());
 }

@@ -127,6 +127,11 @@ body {
   grid-column: span 2;
 }
 
+.filter-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .filter-search-field {
     grid-column: 1 / -1;
@@ -314,6 +319,11 @@ body {
 
 .filter-search-field {
   grid-column: span 2;
+}
+
+.filter-label {
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 @media (max-width: 600px) {
