@@ -272,6 +272,12 @@ export function initApp(doc = globalThis.document) {
     }
   });
 
+  doc.getElementById('quick-add-fab')?.addEventListener('click', () => {
+    const titleInput = doc.getElementById('exp-title');
+    titleInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    titleInput?.focus();
+  });
+
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('storage', (e) => {
       if (e.key === STORAGE_KEY) {
