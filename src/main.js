@@ -126,6 +126,11 @@ export function initApp(doc = globalThis.document) {
       categories,
       monthKey: activeMonth,
       settings: state.settings,
+      onCategoryClick: (catId) => {
+        filters = { ...filters, category: filters.category === catId ? 'all' : catId };
+        renderFilters();
+        renderAll();
+      },
     });
     renderExpenseList(listSection, {
       expenses: visibleExpenses,

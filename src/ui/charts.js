@@ -24,7 +24,7 @@ export function buildCategoryDonutSvg(breakdown) {
   return `<svg viewBox="0 0 150 150" class="donut-svg" role="img" aria-label="Spending by category chart">${segments}</svg>`;
 }
 
-export function renderCharts(container, { expenses, categories, monthKey, settings }) {
+export function renderCharts(container, { expenses, categories, monthKey, settings, onCategoryClick }) {
   if (!container) return;
   if (!expenses.length) {
     container.innerHTML = `
@@ -65,4 +65,10 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
       </section>
     </div>
   `;
+
+  container.onclick = (e) => {
+    const target = e.target.closest('[data-cat-filter], [data-cat-id]');
+    if (!target || !onCategoryClick) return;
+    onCategoryClick(target.dataset.catFilter || target.dataset.catId);
+  };
 }
