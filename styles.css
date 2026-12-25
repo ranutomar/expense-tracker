@@ -541,6 +541,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.bar-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bar-rect {
+  fill: var(--accent);
+}
+
+.bar-axis-label {
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
 .list-header {
   display: flex;
   align-items: center;

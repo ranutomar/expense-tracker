@@ -1,5 +1,30 @@
-import { getCategoryBreakdown } from '../chartsData.js';
+import { getCategoryBreakdown, getDailySeries } from '../chartsData.js';
 import { escapeHtml, formatCurrency } from '../format.js';
+
+export function buildDailyBarSvg(series, { currency = 'USD', locale = 'en-US' } = {}) {
+  const maxVal = Math.max(1, ...series.map((d) => d.amount));
+  const width = 320;
+  const height = 130;
+  const barW = width / series.length;
+
+  const bars = series
+    .map((d, i) => {
+      const h = (d.amount / maxVal) * (height - 22);
+      const x = (i * barW + 1).toFixed(1);
+      const y = (height - 16 - h).toFixed(1);
+      const w = Math.max(2, barW - 2).toFixed(1);
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" rx="2" class="bar-rect">
+        <title>${escapeHtml(d.date)}: ${escapeHtml(formatCurrency(d.amount, { currency, locale }))}</title>
+      </rect>`;
+    })
+    .join('');
+
+  return `<svg viewBox="0 0 ${width} ${height}" class="bar-svg" role="img" aria-label="Daily spending bar chart">
+    ${bars}
+    <text x="2" y="${height - 2}" class="bar-axis-label">1</text>
+    <text x="${width - 16}" y="${height - 2}" class="bar-axis-label">${series.length}</text>
+  </svg>`;
+}
 
 export function buildCategoryDonutSvg(breakdown) {
   const radius = 56;
@@ -39,6 +64,7 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
   const currency = settings?.currency || 'USD';
   const locale = settings?.locale || 'en-US';
   const breakdown = getCategoryBreakdown(expenses, categories);
+  const dailySeries = getDailySeries(expenses, monthKey);
 
   const legendHtml = breakdown
     .map((item) => `
@@ -60,8 +86,8 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
         </div>
       </section>
       <section class="card chart-card" aria-label="Daily spending">
-        <h2 class="section-title">Daily Spending</h2>
-        <div id="chart-daily-body"></div>
+        <h2 class="section-title">Daily Spending (${escapeHtml(monthKey)})</h2>
+        <div id="chart-daily-body">${buildDailyBarSvg(dailySeries, { currency, locale })}</div>
       </section>
     </div>
   `;
