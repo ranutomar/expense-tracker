@@ -1,5 +1,22 @@
-import { getCategoryBreakdown, getDailySeries, getMonthlyTrendSeries } from '../chartsData.js';
+import { getCategoryBreakdown, getDailySeries, getMonthlyTrendSeries, getPaymentBreakdown } from '../chartsData.js';
+import { PAYMENT_METHODS } from '../expense.js';
 import { escapeHtml, formatCurrency } from '../format.js';
+
+let activeChartTab = 'daily';
+
+export function buildPaymentMixHtml(items, { currency = 'USD', locale = 'en-US' } = {}) {
+  return `<div class="pay-mix-list">
+    ${items.map((item) => `
+      <div class="pay-mix-row">
+        <div class="pay-mix-meta">
+          <span>${escapeHtml(item.label)}</span>
+          <span>${escapeHtml(formatCurrency(item.amount, { currency, locale }))} (${item.pct.toFixed(0)}%)</span>
+        </div>
+        <progress class="budget-progress" max="100" value="${Math.round(item.pct)}"></progress>
+      </div>
+    `).join('')}
+  </div>`;
+}
 
 export function buildMonthlyTrendSvg(series, { currency = 'USD', locale = 'en-US' } = {}) {
   const maxVal = Math.max(1, ...series.map((d) => d.amount));
@@ -93,6 +110,14 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
   const breakdown = getCategoryBreakdown(expenses, categories);
   const totalAmount = expenses.reduce((s, e) => s + e.amount, 0);
   const dailySeries = getDailySeries(expenses, monthKey);
+  const trendSeries = getMonthlyTrendSeries(expenses, monthKey, 6);
+  const paymentMix = getPaymentBreakdown(expenses, PAYMENT_METHODS);
+
+  const rightBodyHtml = activeChartTab === 'trend'
+    ? buildMonthlyTrendSvg(trendSeries, { currency, locale })
+    : activeChartTab === 'payment'
+      ? buildPaymentMixHtml(paymentMix, { currency, locale })
+      : buildDailyBarSvg(dailySeries, { currency, locale });
 
   const legendHtml = breakdown
     .map((item) => `
@@ -113,14 +138,27 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
           <div class="chart-legend">${legendHtml}</div>
         </div>
       </section>
-      <section class="card chart-card" aria-label="Daily spending">
-        <h2 class="section-title">Daily Spending (${escapeHtml(monthKey)})</h2>
-        <div id="chart-daily-body">${buildDailyBarSvg(dailySeries, { currency, locale })}</div>
+      <section class="card chart-card" aria-label="Spending trends">
+        <div class="list-header">
+          <h2 class="section-title">Spending Trends</h2>
+          <div class="preset-chips" role="tablist" aria-label="Chart view">
+            <button type="button" role="tab" aria-selected="${activeChartTab === 'daily'}" class="chip-btn ${activeChartTab === 'daily' ? 'chip-active' : ''}" data-chart-tab="daily">Daily</button>
+            <button type="button" role="tab" aria-selected="${activeChartTab === 'trend'}" class="chip-btn ${activeChartTab === 'trend' ? 'chip-active' : ''}" data-chart-tab="trend">6-Mo</button>
+            <button type="button" role="tab" aria-selected="${activeChartTab === 'payment'}" class="chip-btn ${activeChartTab === 'payment' ? 'chip-active' : ''}" data-chart-tab="payment">Payment</button>
+          </div>
+        </div>
+        <div id="chart-daily-body">${rightBodyHtml}</div>
       </section>
     </div>
   `;
 
   container.onclick = (e) => {
+    const tabBtn = e.target.closest('button[data-chart-tab]');
+    if (tabBtn) {
+      activeChartTab = tabBtn.dataset.chartTab;
+      renderCharts(container, { expenses, categories, monthKey, settings, onCategoryClick });
+      return;
+    }
     const target = e.target.closest('[data-cat-filter], [data-cat-id]');
     if (!target || !onCategoryClick) return;
     onCategoryClick(target.dataset.catFilter || target.dataset.catId);

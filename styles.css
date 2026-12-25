@@ -405,7 +405,8 @@ body {
   cursor: pointer;
 }
 
-.chip-btn:hover {
+.chip-btn:hover,
+.chip-btn.chip-active {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -560,6 +561,18 @@ body {
 .bar-axis-label {
   font-size: 10px;
   fill: var(--text-muted);
+}
+
+.pay-mix-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.pay-mix-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  margin-bottom: 0.2rem;
 }
 
 .list-header {
