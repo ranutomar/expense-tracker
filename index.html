@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">₹/$</span>
+        <div>
+          <h1>Expense Tracker</h1>
+          <p class="subtitle">Track spending, budgets, and insights</p>
+        </div>
+      </div>
+      <div class="header-actions" id="header-actions"></div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container app-main">
+    <section id="kpi-section" aria-label="Spending summary"></section>
+    <section id="entry-section" aria-label="Add expense"></section>
+    <section id="filters-section" aria-label="Search and filters"></section>
+    <section id="charts-section" aria-label="Spending charts"></section>
+    <section id="list-section" aria-label="Expense list"></section>
+  </main>
+
+  <div id="toast-region" role="region" aria-label="Notifications" class="toast-region"></div>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
