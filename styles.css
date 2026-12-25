@@ -348,3 +348,48 @@ body {
   .expense-table td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--text-muted); font-size: 0.82rem; }
   .expense-table td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--text-muted); font-size: 0.82rem; }
 }
+
+dialog.modal-dialog {
+  width: min(480px, calc(100% - 2rem));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+}
+
+dialog.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.modal-dialog::backdrop {
+  background: rgb(10 12 18 / 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.dialog-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+}
