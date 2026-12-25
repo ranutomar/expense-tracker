@@ -218,12 +218,15 @@ body {
 }
 
 .tag-chip {
+  font: inherit;
   font-size: 0.72rem;
   font-weight: 500;
   padding: 0.08rem 0.4rem;
+  border: none;
   border-radius: 0.35rem;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
+  cursor: pointer;
 }
 
 .preset-chips {

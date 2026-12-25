@@ -108,6 +108,11 @@ export function initApp(doc = globalThis.document) {
         selectedIds.clear();
         if (removed.length) toast.show(`Deleted ${removed.length} expenses.`);
       },
+      onTagClick: (tag) => {
+        filters = { ...filters, tag: filters.tag === tag ? '' : tag };
+        renderFilters();
+        renderAll();
+      },
       onEdit: (id) => {
         const exp = store.getState().expenses.find((e) => e.id === id);
         if (exp) editDialog.open(exp, store.getCategories());

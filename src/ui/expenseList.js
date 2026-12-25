@@ -33,7 +33,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
         ? `<span class="pay-badge">↻ ${escapeHtml(exp.recurring)}</span>`
         : '';
       const tagsHtml = Array.isArray(exp.tags) && exp.tags.length
-        ? `<div class="cell-tags">${exp.tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>`
+        ? `<div class="cell-tags">${exp.tags.map((t) => `<button type="button" class="tag-chip" data-tag-filter="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}</div>`
         : '';
       const notesHtml = exp.notes ? `<div class="cell-notes">${escapeHtml(exp.notes)}</div>` : '';
       const checked = selectedIds.has(exp.id) ? 'checked' : '';
@@ -100,7 +100,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   `;
 }
 
-export function renderExpenseList(container, { expenses, categories, settings, totalCount, selectedIds = new Set(), onSelectToggle, onSelectAll, onBulkDelete, onEdit, onDuplicate, onDelete }) {
+export function renderExpenseList(container, { expenses, categories, settings, totalCount, selectedIds = new Set(), onSelectToggle, onSelectAll, onBulkDelete, onTagClick, onEdit, onDuplicate, onDelete }) {
   if (!container) return;
   container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds });
 
@@ -114,6 +114,11 @@ export function renderExpenseList(container, { expenses, categories, settings, t
   };
 
   container.onclick = (e) => {
+    const tagBtn = e.target.closest('button[data-tag-filter]');
+    if (tagBtn && onTagClick) {
+      onTagClick(tagBtn.dataset.tagFilter);
+      return;
+    }
     if (e.target.id === 'bulk-delete-btn' && onBulkDelete) {
       onBulkDelete([...selectedIds]);
       return;
