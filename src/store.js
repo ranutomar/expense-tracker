@@ -2,6 +2,14 @@ import { createExpense, updateExpense } from './expense.js';
 import { materializeRecurringExpenses } from './recurring.js';
 import { createDefaultState, loadState, saveState } from './storage.js';
 
+export const CURRENCIES = [
+  { code: 'USD', locale: 'en-US', label: 'USD ($)' },
+  { code: 'EUR', locale: 'de-DE', label: 'EUR (€)' },
+  { code: 'GBP', locale: 'en-GB', label: 'GBP (£)' },
+  { code: 'INR', locale: 'en-IN', label: 'INR (₹)' },
+  { code: 'JPY', locale: 'ja-JP', label: 'JPY (¥)' },
+];
+
 export const BASE_CATEGORIES = [
   { id: 'food', name: 'Food & Dining', color: '#ef4444', icon: '🍽️' },
   { id: 'transport', name: 'Transport', color: '#3b82f6', icon: '🚗' },
@@ -190,6 +198,23 @@ export function createStore({ storage, idGenerator } = {}) {
     notify();
   }
 
+  function setCurrency(currencyCode) {
+    const found = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
+    state = {
+      ...state,
+      settings: { ...state.settings, currency: found.code, locale: found.locale },
+    };
+    persist();
+    notify();
+    return found;
+  }
+
+  function clearAllData() {
+    state = createDefaultState();
+    persist();
+    notify();
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -211,6 +236,8 @@ export function createStore({ storage, idGenerator } = {}) {
     removePreset,
     setMonthlyBudget,
     setCategoryBudget,
+    setCurrency,
+    clearAllData,
     replaceState,
     runRecurring,
     subscribe,
