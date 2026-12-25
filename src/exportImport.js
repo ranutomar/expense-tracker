@@ -57,3 +57,70 @@ export function parseBackupJson(rawText) {
     savedPresets: Array.isArray(parsed.savedPresets) ? parsed.savedPresets : [],
   };
 }
+
+function splitCsvLines(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  const clean = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < clean.length; i += 1) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && clean[i + 1] === '\n') i += 1;
+      row.push(cell);
+      if (row.some((v) => v !== '')) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some((v) => v !== '')) rows.push(row);
+  return rows;
+}
+
+export function parseCsvExpenses(rawCsv, categories = []) {
+  const rows = splitCsvLines(rawCsv);
+  if (rows.length < 2) return [];
+  const header = rows[0].map((h) => h.trim().toLowerCase());
+  const catByName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
+  const imported = [];
+
+  for (let i = 1; i < rows.length; i += 1) {
+    const rec = {};
+    header.forEach((col, idx) => { rec[col] = rows[i][idx] ?? ''; });
+    const rawCat = String(rec.category || 'other').trim();
+    const categoryId = catByName.get(rawCat.toLowerCase()) || rawCat.toLowerCase() || 'other';
+    try {
+      imported.push(createExpense({
+        title: rec.title,
+        amount: rec.amount,
+        date: rec.date,
+        category: categoryId,
+        paymentMethod: rec.paymentmethod || 'card',
+        tags: rec.tags ? rec.tags.split(';') : [],
+        notes: rec.notes || '',
+        recurring: rec.recurring || 'none',
+      }));
+    } catch {
+      // Skip malformed rows
+    }
+  }
+  return imported;
+}
