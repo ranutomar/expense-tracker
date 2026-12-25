@@ -56,6 +56,10 @@ export function createEditDialog(doc, { onSave }) {
         </select>
       </div>
       <div class="field">
+        <label for="edit-tags">Tags</label>
+        <input id="edit-tags" name="tags" type="text" placeholder="e.g., work, travel">
+      </div>
+      <div class="field">
         <label for="edit-notes">Notes</label>
         <textarea id="edit-notes" name="notes" rows="2" maxlength="300"></textarea>
       </div>
@@ -98,6 +102,7 @@ export function createEditDialog(doc, { onSave }) {
       date: fd.get('date'),
       category: fd.get('category'),
       paymentMethod: fd.get('paymentMethod'),
+      tags: fd.get('tags'),
       notes: fd.get('notes'),
     };
     const res = validateExpenseInput(values);
@@ -129,6 +134,7 @@ export function createEditDialog(doc, { onSave }) {
       form.elements.date.value = expense.date;
       form.elements.category.value = expense.category;
       form.elements.paymentMethod.value = expense.paymentMethod || 'card';
+      form.elements.tags.value = Array.isArray(expense.tags) ? expense.tags.join(', ') : '';
       form.elements.notes.value = expense.notes || '';
       clearErrors();
       dialog.showModal();

@@ -51,6 +51,11 @@ export function renderEntryForm(container, { categories, onSubmit }) {
             </select>
           </div>
 
+          <div class="field">
+            <label for="exp-tags">Tags <span class="hint-inline">(comma-separated)</span></label>
+            <input id="exp-tags" name="tags" type="text" placeholder="e.g., work, travel">
+          </div>
+
           <div class="field field-wide">
             <label for="exp-notes">Notes <span class="hint-inline">(optional)</span></label>
             <input id="exp-notes" name="notes" type="text" maxlength="300" placeholder="Merchant, receipt #, or context">
@@ -92,6 +97,7 @@ export function renderEntryForm(container, { categories, onSubmit }) {
       date: fd.get('date'),
       category: fd.get('category'),
       paymentMethod: fd.get('paymentMethod'),
+      tags: fd.get('tags'),
       notes: fd.get('notes'),
     };
   }

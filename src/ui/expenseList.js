@@ -26,11 +26,15 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
     .map((exp) => {
       const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
       const payLabel = payMap.get(exp.paymentMethod || 'card') || 'Card';
+      const tagsHtml = Array.isArray(exp.tags) && exp.tags.length
+        ? `<div class="cell-tags">${exp.tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
       const notesHtml = exp.notes ? `<div class="cell-notes">${escapeHtml(exp.notes)}</div>` : '';
       return `
         <tr data-expense-id="${escapeHtml(exp.id)}">
           <th scope="row" class="cell-title">
             <div>${escapeHtml(exp.title)} <span class="pay-badge">${escapeHtml(payLabel)}</span></div>
+            ${tagsHtml}
             ${notesHtml}
           </th>
           <td class="cell-category">

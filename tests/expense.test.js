@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createExpense, getTodayISO, isValidISODate, updateExpense, validateExpenseInput } from '../src/expense.js';
+import { createExpense, getTodayISO, isValidISODate, parseTags, updateExpense, validateExpenseInput } from '../src/expense.js';
+
+test('parseTags normalizes, deduplicates, and caps tags', () => {
+  assert.deepEqual(parseTags('#Work, travel, work, #Meals'), ['work', 'travel', 'meals']);
+});
 
 test('getTodayISO formats local date as YYYY-MM-DD', () => {
   const dt = new Date(2026, 2, 5);

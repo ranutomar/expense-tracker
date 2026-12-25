@@ -5,6 +5,20 @@ export const PAYMENT_METHODS = [
   { id: 'other', label: 'Other' },
 ];
 
+export function parseTags(raw) {
+  if (Array.isArray(raw)) {
+    return [...new Set(raw.map((t) => String(t).trim().replace(/^#/, '').toLowerCase()).filter(Boolean))].slice(0, 8);
+  }
+  return [
+    ...new Set(
+      String(raw ?? '')
+        .split(/[,\s]+/)
+        .map((t) => t.trim().replace(/^#/, '').toLowerCase())
+        .filter(Boolean)
+    ),
+  ].slice(0, 8);
+}
+
 export function getTodayISO(now = new Date()) {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -35,6 +49,7 @@ export function validateExpenseInput(input = {}) {
   const notes = String(input.notes ?? '').trim();
   const paymentMethodRaw = String(input.paymentMethod ?? 'card').trim();
   const paymentMethod = PAYMENT_METHODS.some((m) => m.id === paymentMethodRaw) ? paymentMethodRaw : 'card';
+  const tags = parseTags(input.tags);
 
   if (!title) {
     errors.title = 'Title is required.';
@@ -70,6 +85,7 @@ export function validateExpenseInput(input = {}) {
       category,
       notes,
       paymentMethod,
+      tags,
     },
   };
 }

@@ -183,6 +183,22 @@ body {
   vertical-align: middle;
 }
 
+.cell-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+.tag-chip {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.08rem 0.4rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
 .field-error {
   min-height: 1.1em;
   font-size: 0.8rem;
