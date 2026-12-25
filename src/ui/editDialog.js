@@ -1,5 +1,5 @@
 import { escapeHtml } from '../format.js';
-import { validateExpenseInput } from '../expense.js';
+import { PAYMENT_METHODS, validateExpenseInput } from '../expense.js';
 
 export function attachLightDismissFallback(dialog) {
   if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
@@ -50,6 +50,12 @@ export function createEditDialog(doc, { onSave }) {
         <span id="edit-category-err" class="field-error" role="alert"></span>
       </div>
       <div class="field">
+        <label for="edit-payment">Payment Method</label>
+        <select id="edit-payment" name="paymentMethod">
+          ${PAYMENT_METHODS.map((m) => `<option value="${m.id}">${m.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
         <label for="edit-notes">Notes</label>
         <textarea id="edit-notes" name="notes" rows="2" maxlength="300"></textarea>
       </div>
@@ -91,6 +97,7 @@ export function createEditDialog(doc, { onSave }) {
       amount: fd.get('amount'),
       date: fd.get('date'),
       category: fd.get('category'),
+      paymentMethod: fd.get('paymentMethod'),
       notes: fd.get('notes'),
     };
     const res = validateExpenseInput(values);
@@ -121,6 +128,7 @@ export function createEditDialog(doc, { onSave }) {
       form.elements.amount.value = String(expense.amount);
       form.elements.date.value = expense.date;
       form.elements.category.value = expense.category;
+      form.elements.paymentMethod.value = expense.paymentMethod || 'card';
       form.elements.notes.value = expense.notes || '';
       clearErrors();
       dialog.showModal();

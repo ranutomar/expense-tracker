@@ -1,7 +1,9 @@
 import { escapeHtml, formatCurrency, formatDate } from '../format.js';
+import { PAYMENT_METHODS } from '../expense.js';
 
 export function buildExpenseListHtml({ expenses, categories, settings, totalCount }) {
   const catMap = new Map(categories.map((c) => [c.id, c]));
+  const payMap = new Map(PAYMENT_METHODS.map((m) => [m.id, m.label]));
   const currency = settings?.currency || 'USD';
   const locale = settings?.locale || 'en-US';
 
@@ -23,11 +25,12 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   const rowsHtml = expenses
     .map((exp) => {
       const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
+      const payLabel = payMap.get(exp.paymentMethod || 'card') || 'Card';
       const notesHtml = exp.notes ? `<div class="cell-notes">${escapeHtml(exp.notes)}</div>` : '';
       return `
         <tr data-expense-id="${escapeHtml(exp.id)}">
           <th scope="row" class="cell-title">
-            <div>${escapeHtml(exp.title)}</div>
+            <div>${escapeHtml(exp.title)} <span class="pay-badge">${escapeHtml(payLabel)}</span></div>
             ${notesHtml}
           </th>
           <td class="cell-category">

@@ -1,3 +1,10 @@
+export const PAYMENT_METHODS = [
+  { id: 'card', label: 'Card' },
+  { id: 'cash', label: 'Cash' },
+  { id: 'bank', label: 'Bank / UPI' },
+  { id: 'other', label: 'Other' },
+];
+
 export function getTodayISO(now = new Date()) {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -26,6 +33,8 @@ export function validateExpenseInput(input = {}) {
   const date = String(input.date ?? '').trim();
   const category = String(input.category ?? '').trim();
   const notes = String(input.notes ?? '').trim();
+  const paymentMethodRaw = String(input.paymentMethod ?? 'card').trim();
+  const paymentMethod = PAYMENT_METHODS.some((m) => m.id === paymentMethodRaw) ? paymentMethodRaw : 'card';
 
   if (!title) {
     errors.title = 'Title is required.';
@@ -60,6 +69,7 @@ export function validateExpenseInput(input = {}) {
       date,
       category,
       notes,
+      paymentMethod,
     },
   };
 }

@@ -1,10 +1,13 @@
-import { getTodayISO, validateExpenseInput } from '../expense.js';
+import { getTodayISO, PAYMENT_METHODS, validateExpenseInput } from '../expense.js';
 
 export function renderEntryForm(container, { categories, onSubmit }) {
   if (!container) return;
 
   const optionsHtml = categories
     .map((c) => `<option value="${c.id}">${c.icon} ${c.name}</option>`)
+    .join('');
+  const paymentHtml = PAYMENT_METHODS
+    .map((m) => `<option value="${m.id}">${m.label}</option>`)
     .join('');
 
   container.innerHTML = `
@@ -39,6 +42,13 @@ export function renderEntryForm(container, { categories, onSubmit }) {
               ${optionsHtml}
             </select>
             <span id="exp-category-err" class="field-error" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="exp-payment">Payment Method</label>
+            <select id="exp-payment" name="paymentMethod">
+              ${paymentHtml}
+            </select>
           </div>
 
           <div class="field field-wide">
@@ -81,6 +91,7 @@ export function renderEntryForm(container, { categories, onSubmit }) {
       amount: fd.get('amount'),
       date: fd.get('date'),
       category: fd.get('category'),
+      paymentMethod: fd.get('paymentMethod'),
       notes: fd.get('notes'),
     };
   }
