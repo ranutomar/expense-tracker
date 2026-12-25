@@ -13,6 +13,10 @@
   --warning: light-dark(#b45309, #fbbf24);
   --radius: 0.75rem;
   --shadow: light-dark(0 1px 3px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.35));
+  --scrollbar-track: light-dark(#eef1f7, #161922);
+  --scrollbar-thumb: light-dark(#8b95aa, #4b556b);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent);
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
