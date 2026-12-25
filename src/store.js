@@ -215,6 +215,14 @@ export function createStore({ storage, idGenerator } = {}) {
     notify();
   }
 
+  function reloadFromStorage() {
+    const fresh = loadState(storage);
+    if (fresh.state) {
+      state = fresh.state;
+      notify();
+    }
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -238,6 +246,7 @@ export function createStore({ storage, idGenerator } = {}) {
     setCategoryBudget,
     setCurrency,
     clearAllData,
+    reloadFromStorage,
     replaceState,
     runRecurring,
     subscribe,

@@ -1,4 +1,5 @@
 import { createStore } from './store.js';
+import { STORAGE_KEY } from './storage.js';
 import { renderEntryForm } from './ui/entryForm.js';
 import { renderExpenseList } from './ui/expenseList.js';
 import { createEditDialog } from './ui/editDialog.js';
@@ -265,6 +266,16 @@ export function initApp(doc = globalThis.document) {
       doc.getElementById('filter-query')?.focus();
     }
   });
+
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        store.reloadFromStorage();
+        renderEntry();
+        renderFilters();
+      }
+    });
+  }
 
   return store;
 }
