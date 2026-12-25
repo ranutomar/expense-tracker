@@ -82,6 +82,12 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
         </div>
       ` : ''}
       ${alertHtml}
+      ${summary.largestExpense ? `
+        <p class="insight-line">
+          Largest: <strong>${escapeHtml(summary.largestExpense.title)}</strong> (${escapeHtml(formatCurrency(summary.largestExpense.amount, { currency, locale }))})
+          • Weekend spend: <strong>${escapeHtml(formatCurrency(summary.weekendTotal, { currency, locale }))}</strong>
+        </p>
+      ` : ''}
       ${catBudgetsHtml}
     </div>
   `;

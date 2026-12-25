@@ -25,8 +25,14 @@ export function computeMonthlySummary(expenses, { monthKey = getTodayISO().slice
   const prevTotal = prevMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
 
   const byCategory = new Map();
+  let largestExpense = null;
+  let weekendTotal = 0;
   for (const exp of monthExpenses) {
     byCategory.set(exp.category, (byCategory.get(exp.category) || 0) + exp.amount);
+    if (!largestExpense || exp.amount > largestExpense.amount) largestExpense = exp;
+    const [y, m, d] = exp.date.split('-').map(Number);
+    const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (day === 0 || day === 6) weekendTotal += exp.amount;
   }
   let topCategory = null;
   for (const [category, amount] of byCategory.entries()) {
@@ -57,6 +63,8 @@ export function computeMonthlySummary(expenses, { monthKey = getTodayISO().slice
     remaining,
     budgetPct,
     topCategory,
+    largestExpense,
+    weekendTotal,
     byCategory,
   };
 }

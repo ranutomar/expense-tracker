@@ -233,6 +233,13 @@ body {
   color: var(--danger);
 }
 
+.insight-line {
+  width: 100%;
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
