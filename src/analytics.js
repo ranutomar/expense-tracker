@@ -10,6 +10,12 @@ export function getPreviousMonthKey(monthKey) {
   return dt.toISOString().slice(0, 7);
 }
 
+export function getNextMonthKey(monthKey) {
+  const [y, m] = monthKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m, 1));
+  return dt.toISOString().slice(0, 7);
+}
+
 export function computeMonthlySummary(expenses, { monthKey = getTodayISO().slice(0, 7), monthlyBudget = 0, now = new Date() } = {}) {
   const monthExpenses = expenses.filter((e) => getMonthKey(e.date) === monthKey);
   const prevKey = getPreviousMonthKey(monthKey);

@@ -88,6 +88,17 @@ body {
   gap: 1rem;
 }
 
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.month-nav-label {
+  font-size: 1.05rem;
+}
+
 .kpi-card {
   display: grid;
   gap: 0.25rem;

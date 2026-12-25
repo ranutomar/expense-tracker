@@ -7,7 +7,8 @@ import { createToastManager } from './ui/toast.js';
 import { createCategoryDialog } from './ui/categoryDialog.js';
 import { createDefaultFilters, filterAndSortExpenses } from './filters.js';
 import { renderFilterBar } from './ui/filterBar.js';
-import { computeMonthlySummary } from './analytics.js';
+import { computeMonthlySummary, getNextMonthKey, getPreviousMonthKey } from './analytics.js';
+import { getTodayISO } from './expense.js';
 import { renderKpiSummary } from './ui/kpiSummary.js';
 
 export const APP_INFO = {
@@ -25,6 +26,7 @@ export function initApp(doc = globalThis.document) {
   const filtersSection = doc.getElementById('filters-section');
   const listSection = doc.getElementById('list-section');
   let filters = createDefaultFilters();
+  let activeMonth = getTodayISO().slice(0, 7);
 
   const toast = createToastManager(doc);
   const confirmDialog = createConfirmDialog(doc);
@@ -100,12 +102,17 @@ export function initApp(doc = globalThis.document) {
     const state = store.getState();
     const categories = store.getCategories();
     const summary = computeMonthlySummary(state.expenses, {
+      monthKey: activeMonth,
       monthlyBudget: state.settings.monthlyBudget,
     });
     renderKpiSummary(kpiSection, {
       summary,
       categories,
       settings: state.settings,
+      onMonthShift: (delta) => {
+        activeMonth = delta < 0 ? getPreviousMonthKey(activeMonth) : getNextMonthKey(activeMonth);
+        renderAll();
+      },
       onBudgetSave: (val) => {
         const saved = store.setMonthlyBudget(val);
         toast.show(saved > 0 ? `Monthly budget set to ${saved}.` : 'Monthly budget cleared.');

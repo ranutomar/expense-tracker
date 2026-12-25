@@ -1,6 +1,6 @@
 import { escapeHtml, formatCurrency, formatMonthLabel } from '../format.js';
 
-export function renderKpiSummary(container, { summary, categories, settings, onBudgetSave }) {
+export function renderKpiSummary(container, { summary, categories, settings, onBudgetSave, onMonthShift }) {
   if (!container) return;
   const currency = settings?.currency || 'USD';
   const locale = settings?.locale || 'en-US';
@@ -30,6 +30,11 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
     : '';
 
   container.innerHTML = `
+    <div class="month-nav">
+      <button type="button" class="btn btn-sm btn-ghost" data-month-shift="-1" aria-label="Previous month">◀ Prev</button>
+      <strong class="month-nav-label">${escapeHtml(formatMonthLabel(summary.monthKey, { locale }))}</strong>
+      <button type="button" class="btn btn-sm btn-ghost" data-month-shift="1" aria-label="Next month">Next ▶</button>
+    </div>
     <div class="kpi-grid">
       <article class="card kpi-card">
         <span class="kpi-label">${escapeHtml(formatMonthLabel(summary.monthKey, { locale }))}</span>
@@ -79,5 +84,11 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
     e.preventDefault();
     const val = container.querySelector('#monthly-budget-input')?.value;
     if (onBudgetSave) onBudgetSave(val);
+  });
+
+  container.querySelectorAll('button[data-month-shift]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (onMonthShift) onMonthShift(Number(btn.dataset.monthShift));
+    });
   });
 }
