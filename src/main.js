@@ -24,6 +24,7 @@ export function initApp(doc = globalThis.document) {
   const kpiSection = doc.getElementById('kpi-section');
   const entrySection = doc.getElementById('entry-section');
   const filtersSection = doc.getElementById('filters-section');
+  const chartsSection = doc.getElementById('charts-section');
   const listSection = doc.getElementById('list-section');
   let filters = createDefaultFilters();
   let activeMonth = getTodayISO().slice(0, 7);
@@ -119,6 +120,12 @@ export function initApp(doc = globalThis.document) {
       },
     });
     const visibleExpenses = filterAndSortExpenses(state.expenses, filters);
+    renderCharts(chartsSection, {
+      expenses: visibleExpenses,
+      categories,
+      monthKey: activeMonth,
+      settings: state.settings,
+    });
     renderExpenseList(listSection, {
       expenses: visibleExpenses,
       categories,
