@@ -66,6 +66,7 @@ export function initApp(doc = globalThis.document) {
   function renderFilters() {
     renderFilterBar(filtersSection, {
       filters,
+      categories: store.getCategories(),
       onChange: (next) => {
         filters = next;
         renderAll();
