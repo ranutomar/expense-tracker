@@ -84,6 +84,17 @@ export function initApp(doc = globalThis.document) {
       settings: state.settings,
       totalCount: state.expenses.length,
       selectedIds,
+      sortBy: filters.sortBy,
+      onSortColumn: (col) => {
+        if (col === 'title') {
+          filters = { ...filters, sortBy: 'title-asc' };
+        } else {
+          const next = filters.sortBy === `${col}-desc` ? `${col}-asc` : `${col}-desc`;
+          filters = { ...filters, sortBy: next };
+        }
+        renderFilters();
+        renderAll();
+      },
       onSelectToggle: (id, checked) => {
         if (checked) selectedIds.add(id);
         else selectedIds.delete(id);

@@ -1,11 +1,16 @@
 import { escapeHtml, formatCurrency, formatDate } from '../format.js';
 import { PAYMENT_METHODS } from '../expense.js';
 
-export function buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds = new Set() }) {
+export function buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds = new Set(), sortBy = 'date-desc' }) {
   const catMap = new Map(categories.map((c) => [c.id, c]));
   const payMap = new Map(PAYMENT_METHODS.map((m) => [m.id, m.label]));
   const currency = settings?.currency || 'USD';
   const locale = settings?.locale || 'en-US';
+  const sortDir = (field) => {
+    if (sortBy === `${field}-asc`) return 'ascending';
+    if (sortBy === `${field}-desc`) return 'descending';
+    return 'none';
+  };
 
   if (!expenses.length) {
     const emptyMsg = totalCount > 0
@@ -84,10 +89,16 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
               <th scope="col" class="check-col">
                 <input type="checkbox" id="select-all-expenses" ${allSelected ? 'checked' : ''} aria-label="Select all shown expenses">
               </th>
-              <th scope="col">Title</th>
+              <th scope="col" aria-sort="${sortDir('title')}">
+                <button type="button" class="sort-header-btn" data-sort-col="title">Title</button>
+              </th>
               <th scope="col">Category</th>
-              <th scope="col">Date</th>
-              <th scope="col" class="num-col">Amount</th>
+              <th scope="col" aria-sort="${sortDir('date')}">
+                <button type="button" class="sort-header-btn" data-sort-col="date">Date</button>
+              </th>
+              <th scope="col" class="num-col" aria-sort="${sortDir('amount')}">
+                <button type="button" class="sort-header-btn" data-sort-col="amount">Amount</button>
+              </th>
               <th scope="col">Actions</th>
             </tr>
           </thead>
@@ -100,9 +111,9 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   `;
 }
 
-export function renderExpenseList(container, { expenses, categories, settings, totalCount, selectedIds = new Set(), onSelectToggle, onSelectAll, onBulkDelete, onTagClick, onEdit, onDuplicate, onDelete }) {
+export function renderExpenseList(container, { expenses, categories, settings, totalCount, selectedIds = new Set(), sortBy = 'date-desc', onSortColumn, onSelectToggle, onSelectAll, onBulkDelete, onTagClick, onEdit, onDuplicate, onDelete }) {
   if (!container) return;
-  container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds });
+  container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds, sortBy });
 
   container.onchange = (e) => {
     if (e.target.id === 'select-all-expenses' && onSelectAll) {
@@ -114,6 +125,11 @@ export function renderExpenseList(container, { expenses, categories, settings, t
   };
 
   container.onclick = (e) => {
+    const sortBtn = e.target.closest('button[data-sort-col]');
+    if (sortBtn && onSortColumn) {
+      onSortColumn(sortBtn.dataset.sortCol);
+      return;
+    }
     const tagBtn = e.target.closest('button[data-tag-filter]');
     if (tagBtn && onTagClick) {
       onTagClick(tagBtn.dataset.tagFilter);

@@ -406,6 +406,29 @@ body {
   z-index: 1;
 }
 
+.sort-header-btn {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sort-header-btn:hover {
+  color: var(--text);
+}
+
+th[aria-sort="ascending"] .sort-header-btn::after {
+  content: " ▲";
+}
+
+th[aria-sort="descending"] .sort-header-btn::after {
+  content: " ▼";
+}
+
 .expense-table .num-col,
 .expense-table .cell-amount {
   text-align: end;
