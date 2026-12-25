@@ -19,6 +19,15 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
 
   const pct = Math.min(100, Math.round(summary.budgetPct));
   const statusClass = summary.budgetPct >= 100 ? 'budget-over' : summary.budgetPct >= 80 ? 'budget-warn' : 'budget-ok';
+  const catBudgets = Object.entries(settings?.categoryBudgets || {}).filter(([, cap]) => Number(cap) > 0);
+  const catBudgetsHtml = catBudgets.length
+    ? `<div class="cat-budget-strip">${catBudgets.map(([catId, cap]) => {
+        const cat = catMap.get(catId) || { name: catId, icon: '📦' };
+        const spent = summary.byCategory.get(catId) || 0;
+        const over = spent > cap;
+        return `<span class="badge ${over ? 'badge-over' : ''}">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}: ${escapeHtml(formatCurrency(spent, { currency, locale }))} / ${escapeHtml(formatCurrency(cap, { currency, locale }))}</span>`;
+      }).join('')}</div>`
+    : '';
 
   container.innerHTML = `
     <div class="kpi-grid">
@@ -62,6 +71,7 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
           <progress class="budget-progress ${statusClass}" max="100" value="${pct}"></progress>
         </div>
       ` : ''}
+      ${catBudgetsHtml}
     </div>
   `;
 

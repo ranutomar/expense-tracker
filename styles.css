@@ -192,6 +192,18 @@ body {
   accent-color: var(--danger);
 }
 
+.cat-budget-strip {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.badge-over {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
