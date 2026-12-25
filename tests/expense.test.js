@@ -25,13 +25,14 @@ test('validateExpenseInput catches missing and invalid fields', () => {
 
 test('createExpense normalizes and rounds amount to 2 decimals', () => {
   const exp = createExpense(
-    { title: '  Coffee  ', amount: '4.567', date: '2026-04-10', category: 'food' },
+    { title: '  Coffee  ', amount: '4.567', date: '2026-04-10', category: 'food', notes: '  Oat latte  ' },
     { idGenerator: () => 'id-1', now: new Date('2026-04-10T10:00:00.000Z') }
   );
   assert.equal(exp.id, 'id-1');
   assert.equal(exp.title, 'Coffee');
   assert.equal(exp.amount, 4.57);
   assert.equal(exp.category, 'food');
+  assert.equal(exp.notes, 'Oat latte');
   assert.equal(exp.createdAt, '2026-04-10T10:00:00.000Z');
 });
 

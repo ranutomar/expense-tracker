@@ -40,6 +40,11 @@ export function renderEntryForm(container, { categories, onSubmit }) {
             </select>
             <span id="exp-category-err" class="field-error" role="alert"></span>
           </div>
+
+          <div class="field field-wide">
+            <label for="exp-notes">Notes <span class="hint-inline">(optional)</span></label>
+            <input id="exp-notes" name="notes" type="text" maxlength="300" placeholder="Merchant, receipt #, or context">
+          </div>
         </div>
 
         <div class="form-actions">
@@ -76,6 +81,7 @@ export function renderEntryForm(container, { categories, onSubmit }) {
       amount: fd.get('amount'),
       date: fd.get('date'),
       category: fd.get('category'),
+      notes: fd.get('notes'),
     };
   }
 

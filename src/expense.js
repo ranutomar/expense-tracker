@@ -25,11 +25,16 @@ export function validateExpenseInput(input = {}) {
   const amount = typeof rawAmount === 'number' ? rawAmount : Number(String(rawAmount ?? '').trim());
   const date = String(input.date ?? '').trim();
   const category = String(input.category ?? '').trim();
+  const notes = String(input.notes ?? '').trim();
 
   if (!title) {
     errors.title = 'Title is required.';
   } else if (title.length > 120) {
     errors.title = 'Title must be 120 characters or fewer.';
+  }
+
+  if (notes.length > 300) {
+    errors.notes = 'Notes must be 300 characters or fewer.';
   }
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -54,6 +59,7 @@ export function validateExpenseInput(input = {}) {
       amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : 0,
       date,
       category,
+      notes,
     },
   };
 }

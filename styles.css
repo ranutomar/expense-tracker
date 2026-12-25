@@ -153,6 +153,23 @@ body {
   border-color: var(--danger);
 }
 
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.hint-inline {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.cell-notes {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
 .field-error {
   min-height: 1.1em;
   font-size: 0.8rem;

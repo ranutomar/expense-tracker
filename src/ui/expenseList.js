@@ -23,9 +23,13 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   const rowsHtml = expenses
     .map((exp) => {
       const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
+      const notesHtml = exp.notes ? `<div class="cell-notes">${escapeHtml(exp.notes)}</div>` : '';
       return `
         <tr data-expense-id="${escapeHtml(exp.id)}">
-          <th scope="row" class="cell-title">${escapeHtml(exp.title)}</th>
+          <th scope="row" class="cell-title">
+            <div>${escapeHtml(exp.title)}</div>
+            ${notesHtml}
+          </th>
           <td class="cell-category">
             <span class="cat-pill" style="--cat-color: ${escapeHtml(cat.color)}">
               <span aria-hidden="true">${escapeHtml(cat.icon)}</span>

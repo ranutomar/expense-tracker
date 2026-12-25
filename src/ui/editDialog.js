@@ -49,6 +49,10 @@ export function createEditDialog(doc, { onSave }) {
         <select id="edit-category" name="category" required aria-describedby="edit-category-err"></select>
         <span id="edit-category-err" class="field-error" role="alert"></span>
       </div>
+      <div class="field">
+        <label for="edit-notes">Notes</label>
+        <textarea id="edit-notes" name="notes" rows="2" maxlength="300"></textarea>
+      </div>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" data-close>Cancel</button>
         <button type="submit" class="btn btn-primary">Save changes</button>
@@ -87,6 +91,7 @@ export function createEditDialog(doc, { onSave }) {
       amount: fd.get('amount'),
       date: fd.get('date'),
       category: fd.get('category'),
+      notes: fd.get('notes'),
     };
     const res = validateExpenseInput(values);
     clearErrors();
@@ -116,6 +121,7 @@ export function createEditDialog(doc, { onSave }) {
       form.elements.amount.value = String(expense.amount);
       form.elements.date.value = expense.date;
       form.elements.category.value = expense.category;
+      form.elements.notes.value = expense.notes || '';
       clearErrors();
       dialog.showModal();
     },
