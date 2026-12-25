@@ -13,7 +13,7 @@ function downloadFile(doc, filename, content, mimeType) {
   URL.revokeObjectURL(url);
 }
 
-export function createDataDialog(doc, { getState, getCategories, getVisibleExpenses, onImportExpenses, onRestoreBackup, onNotify }) {
+export function createDataDialog(doc, { getState, getCategories, getVisibleExpenses, onImportExpenses, onRestoreBackup, onLoadSample, onNotify }) {
   const dialog = doc.createElement('dialog');
   dialog.id = 'data-dialog';
   dialog.className = 'modal-dialog';
@@ -37,6 +37,10 @@ export function createDataDialog(doc, { getState, getCategories, getVisibleExpen
         <h2>Import</h2>
         <label for="import-file-input" class="hint-inline">Select a .csv or .json backup file</label>
         <input id="import-file-input" type="file" accept=".csv,.json,text/csv,application/json">
+      </div>
+      <div class="data-tool-group">
+        <h2>Demo Data</h2>
+        <button type="button" id="load-sample-btn" class="btn btn-sm btn-ghost">Load Sample Expenses</button>
       </div>
       <p id="data-dialog-err" class="field-error" role="alert"></p>
     </div>
@@ -65,6 +69,11 @@ export function createDataDialog(doc, { getState, getCategories, getVisibleExpen
     const json = exportJsonBackup(getState());
     downloadFile(doc, 'expense-tracker-backup.json', json, 'application/json');
     onNotify?.('Exported JSON backup.');
+  });
+
+  dialog.querySelector('#load-sample-btn')?.addEventListener('click', () => {
+    onLoadSample?.();
+    dialog.close();
   });
 
   fileInput?.addEventListener('change', async () => {

@@ -12,6 +12,7 @@ import { getTodayISO } from './expense.js';
 import { renderKpiSummary } from './ui/kpiSummary.js';
 import { renderCharts } from './ui/charts.js';
 import { createDataDialog } from './ui/dataDialog.js';
+import { buildSampleExpenses } from './sampleData.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -61,6 +62,11 @@ export function initApp(doc = globalThis.document) {
       for (const item of items) store.addExpense(item);
     },
     onRestoreBackup: (backup) => store.replaceState(backup),
+    onLoadSample: () => {
+      const sample = buildSampleExpenses();
+      for (const item of sample) store.addExpense(item);
+      toast.show(`Loaded ${sample.length} sample expenses.`);
+    },
     onNotify: (msg) => toast.show(msg),
   });
 
