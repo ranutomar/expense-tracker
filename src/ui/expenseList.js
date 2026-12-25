@@ -29,6 +29,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
 
   const allSelected = expenses.every((e) => selectedIds.has(e.id));
   const selectedCount = expenses.filter((e) => selectedIds.has(e.id)).length;
+  const filteredTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   const rowsHtml = expenses
     .map((exp) => {
@@ -78,7 +79,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
         <h2 id="expense-list-heading" class="section-title">Expenses</h2>
         <div class="list-header-actions">
           ${selectedCount > 0 ? `<button type="button" id="bulk-delete-btn" class="btn btn-sm btn-danger">Delete selected (${selectedCount})</button>` : ''}
-          <span class="badge">${expenses.length} shown</span>
+          <span class="badge">${expenses.length} of ${totalCount} • Total ${escapeHtml(formatCurrency(filteredTotal, { currency, locale }))}</span>
         </div>
       </div>
       <div tabindex="0" role="region" aria-labelledby="expense-list-heading" class="table-wrapper">
