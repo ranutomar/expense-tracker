@@ -1,4 +1,5 @@
 import { createExpense, updateExpense } from './expense.js';
+import { materializeRecurringExpenses } from './recurring.js';
 import { createDefaultState, loadState, saveState } from './storage.js';
 
 export const BASE_CATEGORIES = [
@@ -120,6 +121,15 @@ export function createStore({ storage, idGenerator } = {}) {
     return true;
   }
 
+  function runRecurring(today) {
+    const created = materializeRecurringExpenses(state.expenses, { today, idGenerator });
+    if (!created.length) return 0;
+    state = { ...state, expenses: [...created, ...state.expenses] };
+    persist();
+    notify();
+    return created.length;
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -136,6 +146,7 @@ export function createStore({ storage, idGenerator } = {}) {
     restoreExpense,
     addCategory,
     removeCategory,
+    runRecurring,
     subscribe,
   };
 }

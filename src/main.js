@@ -15,6 +15,7 @@ export function initApp(doc = globalThis.document) {
   if (!doc || !doc.getElementById('main-content')) return false;
 
   const store = createStore();
+  store.runRecurring();
   const entrySection = doc.getElementById('entry-section');
   const listSection = doc.getElementById('list-section');
 
