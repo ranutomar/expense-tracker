@@ -1,7 +1,7 @@
 import { escapeHtml } from '../format.js';
 import { attachLightDismissFallback } from './editDialog.js';
 
-export function createCategoryDialog(doc, { onAdd, onRemove, getCategories }) {
+export function createCategoryDialog(doc, { onAdd, onRemove, onSetBudget, getCategories, getCategoryBudgets }) {
   const dialog = doc.createElement('dialog');
   dialog.id = 'category-dialog';
   dialog.className = 'modal-dialog';
@@ -29,17 +29,26 @@ export function createCategoryDialog(doc, { onAdd, onRemove, getCategories }) {
   const errEl = dialog.querySelector('#cat-dialog-err');
 
   function renderList() {
+    const budgets = getCategoryBudgets ? getCategoryBudgets() : {};
     listEl.innerHTML = getCategories()
       .map((c) => `
         <li class="cat-manage-item">
           <span class="cat-pill" style="--cat-color: ${escapeHtml(c.color)}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</span>
-          ${c.custom ? `<button type="button" class="btn btn-sm btn-danger-outline" data-remove-cat="${escapeHtml(c.id)}">Remove</button>` : '<span class="badge">Default</span>'}
+          <div class="row-actions">
+            <input type="number" min="0" step="10" class="cat-budget-input" data-cat-budget="${escapeHtml(c.id)}"
+              value="${budgets[c.id] || ''}" placeholder="Cap" aria-label="Monthly cap for ${escapeHtml(c.name)}">
+            ${c.custom ? `<button type="button" class="btn btn-sm btn-danger-outline" data-remove-cat="${escapeHtml(c.id)}">Remove</button>` : '<span class="badge">Default</span>'}
+          </div>
         </li>
       `)
       .join('');
   }
 
   dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  listEl.addEventListener('change', (e) => {
+    const id = e.target.dataset?.catBudget;
+    if (id && onSetBudget) onSetBudget(id, e.target.value);
+  });
   listEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-remove-cat]');
     if (!btn) return;

@@ -30,6 +30,10 @@ export function initApp(doc = globalThis.document) {
   const confirmDialog = createConfirmDialog(doc);
   const categoryDialog = createCategoryDialog(doc, {
     getCategories: () => store.getCategories(),
+    getCategoryBudgets: () => store.getState().settings.categoryBudgets || {},
+    onSetBudget: (id, val) => {
+      store.setCategoryBudget(id, val);
+    },
     onAdd: (cat) => {
       store.addCategory(cat);
       toast.show(`Category "${cat.name}" added.`);

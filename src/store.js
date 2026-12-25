@@ -167,6 +167,16 @@ export function createStore({ storage, idGenerator } = {}) {
     return val;
   }
 
+  function setCategoryBudget(categoryId, amount) {
+    const val = Math.max(0, Math.round((Number(amount) || 0) * 100) / 100);
+    const nextBudgets = { ...(state.settings.categoryBudgets || {}) };
+    if (val > 0) nextBudgets[categoryId] = val;
+    else delete nextBudgets[categoryId];
+    state = { ...state, settings: { ...state.settings, categoryBudgets: nextBudgets } };
+    persist();
+    notify();
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -187,6 +197,7 @@ export function createStore({ storage, idGenerator } = {}) {
     savePreset,
     removePreset,
     setMonthlyBudget,
+    setCategoryBudget,
     runRecurring,
     subscribe,
   };
