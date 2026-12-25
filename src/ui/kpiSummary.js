@@ -13,13 +13,16 @@ export function renderKpiSummary(container, { summary, categories, settings }) {
     ? 'No budget set'
     : formatCurrency(summary.remaining, { currency, locale });
   const remainingClass = summary.remaining !== null && summary.remaining < 0 ? 'kpi-danger' : '';
+  const deltaBadge = summary.momDeltaPct === null
+    ? ''
+    : `<span class="delta-badge ${summary.momDeltaPct > 0 ? 'delta-up' : 'delta-down'}">${summary.momDeltaPct > 0 ? '+' : ''}${summary.momDeltaPct.toFixed(0)}% vs last mo</span>`;
 
   container.innerHTML = `
     <div class="kpi-grid">
       <article class="card kpi-card">
         <span class="kpi-label">${escapeHtml(formatMonthLabel(summary.monthKey, { locale }))}</span>
         <strong class="kpi-value">${escapeHtml(formatCurrency(summary.totalSpent, { currency, locale }))}</strong>
-        <span class="kpi-sub">${summary.count} expense${summary.count === 1 ? '' : 's'}</span>
+        <span class="kpi-sub">${summary.count} expense${summary.count === 1 ? '' : 's'} ${deltaBadge}</span>
       </article>
 
       <article class="card kpi-card">
