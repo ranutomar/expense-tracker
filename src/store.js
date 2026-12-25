@@ -69,6 +69,20 @@ export function createStore({ storage, idGenerator } = {}) {
     return target;
   }
 
+  function duplicateExpense(id) {
+    const target = state.expenses.find((e) => e.id === id);
+    if (!target) return null;
+    return addExpense({
+      title: `${target.title} (Copy)`,
+      amount: target.amount,
+      date: target.date,
+      category: target.category,
+      paymentMethod: target.paymentMethod,
+      tags: target.tags,
+      notes: target.notes,
+    });
+  }
+
   function restoreExpense(expense) {
     if (!expense || !expense.id) return;
     if (state.expenses.some((e) => e.id === expense.id)) return;
@@ -118,6 +132,7 @@ export function createStore({ storage, idGenerator } = {}) {
     addExpense,
     editExpense,
     removeExpense,
+    duplicateExpense,
     restoreExpense,
     addCategory,
     removeCategory,

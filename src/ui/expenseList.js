@@ -48,6 +48,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
           <td class="cell-actions">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-ghost" data-action="edit" data-id="${escapeHtml(exp.id)}" aria-label="Edit ${escapeHtml(exp.title)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-action="duplicate" data-id="${escapeHtml(exp.id)}" aria-label="Duplicate ${escapeHtml(exp.title)}">Copy</button>
               <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete" data-id="${escapeHtml(exp.id)}" aria-label="Delete ${escapeHtml(exp.title)}">Delete</button>
             </div>
           </td>
@@ -83,7 +84,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   `;
 }
 
-export function renderExpenseList(container, { expenses, categories, settings, totalCount, onEdit, onDelete }) {
+export function renderExpenseList(container, { expenses, categories, settings, totalCount, onEdit, onDuplicate, onDelete }) {
   if (!container) return;
   container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount });
 
@@ -92,6 +93,7 @@ export function renderExpenseList(container, { expenses, categories, settings, t
     if (!btn) return;
     const { action, id } = btn.dataset;
     if (action === 'edit' && onEdit) onEdit(id, btn);
+    if (action === 'duplicate' && onDuplicate) onDuplicate(id, btn);
     if (action === 'delete' && onDelete) onDelete(id, btn);
   };
 }

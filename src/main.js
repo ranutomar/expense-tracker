@@ -68,6 +68,10 @@ export function initApp(doc = globalThis.document) {
         const exp = store.getState().expenses.find((e) => e.id === id);
         if (exp) editDialog.open(exp, store.getCategories());
       },
+      onDuplicate: (id) => {
+        const copy = store.duplicateExpense(id);
+        if (copy) toast.show(`Duplicated "${copy.title}".`);
+      },
       onDelete: async (id) => {
         const exp = store.getState().expenses.find((e) => e.id === id);
         if (!exp) return;
