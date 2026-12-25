@@ -13,4 +13,6 @@ test('index.html contains required semantic landmarks', () => {
   const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
   assert.match(html, /<main[^>]+id="main-content"/);
   assert.match(html, /<meta name="color-scheme" content="light dark">/);
+  assert.match(html, /class="skip-link"/);
+  assert.match(html, /id="quick-add-fab"/);
 });
