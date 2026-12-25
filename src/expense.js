@@ -5,6 +5,12 @@ export const PAYMENT_METHODS = [
   { id: 'other', label: 'Other' },
 ];
 
+export const RECURRING_CADENCES = [
+  { id: 'none', label: 'One-time' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'monthly', label: 'Monthly' },
+];
+
 export function parseTags(raw) {
   if (Array.isArray(raw)) {
     return [...new Set(raw.map((t) => String(t).trim().replace(/^#/, '').toLowerCase()).filter(Boolean))].slice(0, 8);
@@ -50,6 +56,8 @@ export function validateExpenseInput(input = {}) {
   const paymentMethodRaw = String(input.paymentMethod ?? 'card').trim();
   const paymentMethod = PAYMENT_METHODS.some((m) => m.id === paymentMethodRaw) ? paymentMethodRaw : 'card';
   const tags = parseTags(input.tags);
+  const recRaw = String(input.recurring ?? 'none').trim();
+  const recurring = RECURRING_CADENCES.some((r) => r.id === recRaw) ? recRaw : 'none';
 
   if (!title) {
     errors.title = 'Title is required.';
@@ -86,6 +94,7 @@ export function validateExpenseInput(input = {}) {
       notes,
       paymentMethod,
       tags,
+      recurring,
     },
   };
 }

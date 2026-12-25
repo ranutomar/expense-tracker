@@ -1,4 +1,4 @@
-import { getTodayISO, PAYMENT_METHODS, validateExpenseInput } from '../expense.js';
+import { getTodayISO, PAYMENT_METHODS, RECURRING_CADENCES, validateExpenseInput } from '../expense.js';
 
 export function renderEntryForm(container, { categories, onSubmit }) {
   if (!container) return;
@@ -63,6 +63,13 @@ export function renderEntryForm(container, { categories, onSubmit }) {
             <input id="exp-tags" name="tags" type="text" placeholder="e.g., work, travel">
           </div>
 
+          <div class="field">
+            <label for="exp-recurring">Repeat</label>
+            <select id="exp-recurring" name="recurring">
+              ${RECURRING_CADENCES.map((r) => `<option value="${r.id}">${r.label}</option>`).join('')}
+            </select>
+          </div>
+
           <div class="field field-wide">
             <label for="exp-notes">Notes <span class="hint-inline">(optional)</span></label>
             <input id="exp-notes" name="notes" type="text" maxlength="300" placeholder="Merchant, receipt #, or context">
@@ -105,6 +112,7 @@ export function renderEntryForm(container, { categories, onSubmit }) {
       category: fd.get('category'),
       paymentMethod: fd.get('paymentMethod'),
       tags: fd.get('tags'),
+      recurring: fd.get('recurring'),
       notes: fd.get('notes'),
     };
   }

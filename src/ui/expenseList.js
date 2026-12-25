@@ -26,6 +26,9 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
     .map((exp) => {
       const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
       const payLabel = payMap.get(exp.paymentMethod || 'card') || 'Card';
+      const recBadge = exp.recurring && exp.recurring !== 'none'
+        ? `<span class="pay-badge">↻ ${escapeHtml(exp.recurring)}</span>`
+        : '';
       const tagsHtml = Array.isArray(exp.tags) && exp.tags.length
         ? `<div class="cell-tags">${exp.tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>`
         : '';
@@ -33,7 +36,7 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
       return `
         <tr data-expense-id="${escapeHtml(exp.id)}">
           <th scope="row" class="cell-title">
-            <div>${escapeHtml(exp.title)} <span class="pay-badge">${escapeHtml(payLabel)}</span></div>
+            <div>${escapeHtml(exp.title)} <span class="pay-badge">${escapeHtml(payLabel)}</span>${recBadge}</div>
             ${tagsHtml}
             ${notesHtml}
           </th>
