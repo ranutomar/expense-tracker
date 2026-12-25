@@ -26,6 +26,13 @@ export function renderEntryForm(container, { categories, onSubmit }) {
             <label for="exp-amount">Amount <span aria-hidden="true">*</span></label>
             <input id="exp-amount" name="amount" type="number" step="0.01" min="0.01"
               inputmode="decimal" required placeholder="0.00" aria-describedby="exp-amount-err">
+            <div class="preset-chips" role="group" aria-label="Quick amount presets">
+              <button type="button" class="chip-btn" data-preset-amount="5">+5</button>
+              <button type="button" class="chip-btn" data-preset-amount="10">+10</button>
+              <button type="button" class="chip-btn" data-preset-amount="25">+25</button>
+              <button type="button" class="chip-btn" data-preset-amount="50">+50</button>
+              <button type="button" class="chip-btn" data-preset-amount="100">+100</button>
+            </div>
             <span id="exp-amount-err" class="field-error" role="alert"></span>
           </div>
 
@@ -118,6 +125,15 @@ export function renderEntryForm(container, { categories, onSubmit }) {
       input.removeAttribute('aria-invalid');
     });
   }
+
+  form.addEventListener('click', (e) => {
+    const presetBtn = e.target.closest('button[data-preset-amount]');
+    if (!presetBtn) return;
+    const addVal = Number(presetBtn.dataset.presetAmount);
+    const current = Number(form.elements.amount.value) || 0;
+    form.elements.amount.value = (current + addVal).toFixed(2);
+    form.elements.amount.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   form.addEventListener('reset', () => {
     requestAnimationFrame(() => {
