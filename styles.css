@@ -922,3 +922,29 @@ dialog.modal-dialog::backdrop {
     animation-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  .header-actions,
+  #entry-section,
+  #filters-section,
+  .budget-form,
+  .month-nav button,
+  .cell-check,
+  .check-col,
+  .cell-actions,
+  .expense-table th:last-child,
+  .toast-region {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .card {
+    box-shadow: none;
+    border-color: #cccccc;
+    break-inside: avoid;
+  }
+}
