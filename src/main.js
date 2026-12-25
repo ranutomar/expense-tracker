@@ -15,6 +15,7 @@ import { renderCharts } from './ui/charts.js';
 import { createDataDialog } from './ui/dataDialog.js';
 import { createSettingsDialog } from './ui/settingsDialog.js';
 import { buildSampleExpenses } from './sampleData.js';
+import { applyThemePreference, getStoredTheme, THEME_STORAGE_KEY, toggleTheme } from './theme.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -96,10 +97,14 @@ export function initApp(doc = globalThis.document) {
     headerActions.innerHTML = `
       <button type="button" id="open-categories-btn" class="btn btn-sm btn-ghost">Categories</button>
       <button type="button" id="open-data-btn" class="btn btn-sm btn-ghost">Export / Import</button>
+      <button type="button" id="theme-toggle-btn" class="btn btn-sm btn-ghost" aria-label="Toggle dark or light theme">Theme</button>
       <button type="button" id="open-settings-btn" class="btn btn-sm btn-ghost">Settings</button>
     `;
     headerActions.querySelector('#open-categories-btn')?.addEventListener('click', () => categoryDialog.open());
     headerActions.querySelector('#open-data-btn')?.addEventListener('click', () => dataDialog.open());
+    headerActions.querySelector('#theme-toggle-btn')?.addEventListener('click', () => {
+      toggleTheme(doc);
+    });
     headerActions.querySelector('#open-settings-btn')?.addEventListener('click', () => settingsDialog.open());
   }
 
@@ -273,6 +278,9 @@ export function initApp(doc = globalThis.document) {
         store.reloadFromStorage();
         renderEntry();
         renderFilters();
+      }
+      if (e.key === THEME_STORAGE_KEY) {
+        applyThemePreference(getStoredTheme(), doc);
       }
     });
   }
