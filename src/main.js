@@ -31,11 +31,13 @@ export function initApp(doc = globalThis.document) {
       store.addCategory(cat);
       toast.show(`Category "${cat.name}" added.`);
       renderEntry();
+      renderFilters();
     },
     onRemove: (id) => {
       store.removeCategory(id);
       toast.show('Category removed.');
       renderEntry();
+      renderFilters();
     },
   });
 

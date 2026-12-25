@@ -87,6 +87,11 @@ export function renderFilterBar(container, { filters, categories = [], presets =
               </div>
             </div>
           </div>
+          ${filters.tag ? `
+            <div class="preset-chips">
+              <button type="button" id="clear-tag-filter" class="chip-btn">Tag: #${escapeHtml(filters.tag)} ×</button>
+            </div>
+          ` : ''}
           ${presets.length ? `
             <div class="preset-chips" role="group" aria-label="Saved filter views">
               ${presets.map((p) => `
@@ -122,6 +127,12 @@ export function renderFilterBar(container, { filters, categories = [], presets =
     const reset = createDefaultFilters();
     renderFilterBar(container, { filters: reset, categories, presets, onChange, onSavePreset, onRemovePreset });
     onChange(reset);
+  });
+
+  container.querySelector('#clear-tag-filter')?.addEventListener('click', () => {
+    const next = { ...filters, tag: '' };
+    renderFilterBar(container, { filters: next, categories, presets, onChange, onSavePreset, onRemovePreset });
+    onChange(next);
   });
 
   container.querySelector('#save-preset-btn')?.addEventListener('click', () => {
