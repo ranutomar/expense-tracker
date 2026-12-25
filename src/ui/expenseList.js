@@ -1,0 +1,86 @@
+import { escapeHtml, formatCurrency, formatDate } from '../format.js';
+
+export function buildExpenseListHtml({ expenses, categories, settings, totalCount }) {
+  const catMap = new Map(categories.map((c) => [c.id, c]));
+  const currency = settings?.currency || 'USD';
+  const locale = settings?.locale || 'en-US';
+
+  if (!expenses.length) {
+    const emptyMsg = totalCount > 0
+      ? 'No expenses match your current filters.'
+      : 'No expenses yet. Add your first expense above to start tracking.';
+    return `
+      <div class="card">
+        <div class="list-header">
+          <h2 id="expense-list-heading" class="section-title">Expenses</h2>
+          <span class="badge">0 shown</span>
+        </div>
+        <p class="empty-state">${escapeHtml(emptyMsg)}</p>
+      </div>
+    `;
+  }
+
+  const rowsHtml = expenses
+    .map((exp) => {
+      const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
+      return `
+        <tr data-expense-id="${escapeHtml(exp.id)}">
+          <th scope="row" class="cell-title">${escapeHtml(exp.title)}</th>
+          <td class="cell-category">
+            <span class="cat-pill" style="--cat-color: ${escapeHtml(cat.color)}">
+              <span aria-hidden="true">${escapeHtml(cat.icon)}</span>
+              ${escapeHtml(cat.name)}
+            </span>
+          </td>
+          <td class="cell-date">${escapeHtml(formatDate(exp.date, { locale }))}</td>
+          <td class="cell-amount">${escapeHtml(formatCurrency(exp.amount, { currency, locale }))}</td>
+          <td class="cell-actions">
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm btn-ghost" data-action="edit" data-id="${escapeHtml(exp.id)}" aria-label="Edit ${escapeHtml(exp.title)}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete" data-id="${escapeHtml(exp.id)}" aria-label="Delete ${escapeHtml(exp.title)}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="card">
+      <div class="list-header">
+        <h2 id="expense-list-heading" class="section-title">Expenses</h2>
+        <span class="badge">${expenses.length} shown</span>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="expense-list-heading" class="table-wrapper">
+        <table class="expense-table">
+          <caption class="visually-hidden">Recorded expenses</caption>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Category</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="num-col">Amount</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+export function renderExpenseList(container, { expenses, categories, settings, totalCount, onEdit, onDelete }) {
+  if (!container) return;
+  container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount });
+
+  container.onclick = (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === 'edit' && onEdit) onEdit(id, btn);
+    if (action === 'delete' && onDelete) onDelete(id, btn);
+  };
+}
