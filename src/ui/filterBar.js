@@ -1,6 +1,6 @@
 import { escapeHtml } from '../format.js';
 import { PAYMENT_METHODS } from '../expense.js';
-import { getDatePresetRange } from '../filters.js';
+import { countActiveFilters, createDefaultFilters, getDatePresetRange } from '../filters.js';
 
 export function renderFilterBar(container, { filters, categories = [], onChange }) {
   if (!container) return;
@@ -10,6 +10,8 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
   const payOptions = PAYMENT_METHODS
     .map((m) => `<option value="${m.id}" ${filters.paymentMethod === m.id ? 'selected' : ''}>${m.label}</option>`)
     .join('');
+
+  const activeCount = countActiveFilters(filters);
 
   container.innerHTML = `
     <div class="card">
@@ -60,6 +62,14 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
               <input id="filter-to" name="dateTo" type="date" value="${escapeHtml(filters.dateTo)}">
             </div>
             <div class="field">
+              <label for="filter-min">Min amount</label>
+              <input id="filter-min" name="minAmount" type="number" step="0.01" min="0" placeholder="0.00" value="${escapeHtml(filters.minAmount)}">
+            </div>
+            <div class="field">
+              <label for="filter-max">Max amount</label>
+              <input id="filter-max" name="maxAmount" type="number" step="0.01" min="0" placeholder="Any" value="${escapeHtml(filters.maxAmount)}">
+            </div>
+            <div class="field">
               <span class="filter-label">Quick dates</span>
               <div class="preset-chips" role="group" aria-label="Quick date presets">
                 <button type="button" class="chip-btn" data-date-preset="this-month">This month</button>
@@ -67,6 +77,11 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
                 <button type="button" class="chip-btn" data-date-preset="last-30">Last 30d</button>
                 <button type="button" class="chip-btn" data-date-preset="all">All</button>
               </div>
+            </div>
+            <div class="field filter-clear-field">
+              <button type="button" id="clear-filters-btn" class="btn btn-sm btn-ghost" ${activeCount === 0 ? 'disabled' : ''}>
+                Clear filters${activeCount > 0 ? ` (${activeCount})` : ''}
+              </button>
             </div>
           </div>
         </form>
@@ -84,11 +99,17 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
     }, 150);
   });
 
-  for (const id of ['filter-category', 'filter-payment', 'filter-sort', 'filter-from', 'filter-to']) {
+  for (const id of ['filter-category', 'filter-payment', 'filter-sort', 'filter-from', 'filter-to', 'filter-min', 'filter-max']) {
     container.querySelector(`#${id}`)?.addEventListener('change', (e) => {
       onChange({ ...filters, [e.target.name]: e.target.value });
     });
   }
+
+  container.querySelector('#clear-filters-btn')?.addEventListener('click', () => {
+    const reset = createDefaultFilters();
+    renderFilterBar(container, { filters: reset, categories, onChange });
+    onChange(reset);
+  });
 
   form?.addEventListener('click', (e) => {
     const presetBtn = e.target.closest('button[data-date-preset]');
