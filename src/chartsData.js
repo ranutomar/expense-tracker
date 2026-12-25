@@ -56,3 +56,22 @@ export function getMonthlyTrendSeries(expenses, endMonthKey, count = 6) {
   }
   return months.map((mk) => ({ monthKey: mk, amount: totals.get(mk) || 0 }));
 }
+
+export function getPaymentBreakdown(expenses, paymentMethods) {
+  const payMap = new Map(paymentMethods.map((m) => [m.id, m.label]));
+  const totals = new Map();
+  let grandTotal = 0;
+  for (const exp of expenses) {
+    const id = exp.paymentMethod || 'card';
+    totals.set(id, (totals.get(id) || 0) + exp.amount);
+    grandTotal += exp.amount;
+  }
+  return [...totals.entries()]
+    .map(([id, amount]) => ({
+      id,
+      label: payMap.get(id) || id,
+      amount,
+      pct: grandTotal > 0 ? (amount / grandTotal) * 100 : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount);
+}
