@@ -27,4 +27,10 @@ test('store adds, edits, removes, and restores expenses with persistence', () =>
   store.restoreExpense(removed);
   assert.equal(store.getState().expenses.length, 1);
   assert.equal(store.getState().expenses[0].amount, 50);
+
+  const custom = store.addCategory({ name: 'Pets', icon: '🐾', color: '#f97316' });
+  assert.equal(custom.id, 'pets');
+  store.addExpense({ title: 'Vet', amount: 30, date: '2026-04-03', category: 'pets' });
+  assert.equal(store.removeCategory('pets'), true);
+  assert.equal(store.getState().expenses[1].category, 'other');
 });

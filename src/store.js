@@ -80,6 +80,32 @@ export function createStore({ storage, idGenerator } = {}) {
     notify();
   }
 
+  function addCategory({ name, icon = '🏷️', color = '#14b8a6' }) {
+    const cleanName = String(name ?? '').trim();
+    if (!cleanName) throw new Error('Category name is required.');
+    const id = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
+    if (getCategories().some((c) => c.id === id || c.name.toLowerCase() === cleanName.toLowerCase())) {
+      throw new Error('Category already exists.');
+    }
+    const category = { id, name: cleanName.slice(0, 32), icon: String(icon || '🏷️').slice(0, 4), color: color || '#14b8a6', custom: true };
+    state = { ...state, categories: [...state.categories, category] };
+    persist();
+    notify();
+    return category;
+  }
+
+  function removeCategory(id) {
+    if (BASE_CATEGORIES.some((c) => c.id === id)) return false;
+    state = {
+      ...state,
+      categories: state.categories.filter((c) => c.id !== id),
+      expenses: state.expenses.map((e) => (e.category === id ? { ...e, category: 'other' } : e)),
+    };
+    persist();
+    notify();
+    return true;
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -93,6 +119,8 @@ export function createStore({ storage, idGenerator } = {}) {
     editExpense,
     removeExpense,
     restoreExpense,
+    addCategory,
+    removeCategory,
     subscribe,
   };
 }
