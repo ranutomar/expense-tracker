@@ -11,3 +11,9 @@ test('editDialog uses native dialog with aria-labelledby and overscroll-behavior
   assert.match(src, /showModal\(\)/);
   assert.match(css, /overscroll-behavior:\s*contain/);
 });
+
+test('confirmDialog sets autofocus on Cancel and resets returnValue', () => {
+  const src = fs.readFileSync(path.resolve('src/ui/confirmDialog.js'), 'utf8');
+  assert.match(src, /value="cancel"[^>]*autofocus/);
+  assert.match(src, /dialog\.returnValue\s*=\s*''/);
+});

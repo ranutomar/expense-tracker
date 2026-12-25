@@ -2,6 +2,7 @@ import { createStore } from './store.js';
 import { renderEntryForm } from './ui/entryForm.js';
 import { renderExpenseList } from './ui/expenseList.js';
 import { createEditDialog } from './ui/editDialog.js';
+import { createConfirmDialog } from './ui/confirmDialog.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -15,6 +16,7 @@ export function initApp(doc = globalThis.document) {
   const entrySection = doc.getElementById('entry-section');
   const listSection = doc.getElementById('list-section');
 
+  const confirmDialog = createConfirmDialog(doc);
   const editDialog = createEditDialog(doc, {
     onSave: (id, values) => {
       store.editExpense(id, values);
@@ -33,8 +35,15 @@ export function initApp(doc = globalThis.document) {
         const exp = store.getState().expenses.find((e) => e.id === id);
         if (exp) editDialog.open(exp, store.getCategories());
       },
-      onDelete: (id) => {
-        store.removeExpense(id);
+      onDelete: async (id) => {
+        const exp = store.getState().expenses.find((e) => e.id === id);
+        if (!exp) return;
+        const ok = await confirmDialog.ask({
+          title: 'Delete expense?',
+          message: `Remove "${exp.title}"? You can undo right after.`,
+          confirmLabel: 'Delete',
+        });
+        if (ok) store.removeExpense(id);
       },
     });
   }
