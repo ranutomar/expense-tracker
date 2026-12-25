@@ -1,7 +1,7 @@
 import { escapeHtml, formatCurrency, formatDate } from '../format.js';
 import { PAYMENT_METHODS } from '../expense.js';
 
-export function buildExpenseListHtml({ expenses, categories, settings, totalCount }) {
+export function buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds = new Set() }) {
   const catMap = new Map(categories.map((c) => [c.id, c]));
   const payMap = new Map(PAYMENT_METHODS.map((m) => [m.id, m.label]));
   const currency = settings?.currency || 'USD';
@@ -22,6 +22,9 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
     `;
   }
 
+  const allSelected = expenses.every((e) => selectedIds.has(e.id));
+  const selectedCount = expenses.filter((e) => selectedIds.has(e.id)).length;
+
   const rowsHtml = expenses
     .map((exp) => {
       const cat = catMap.get(exp.category) || { name: exp.category, color: '#64748b', icon: '📦' };
@@ -33,8 +36,12 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
         ? `<div class="cell-tags">${exp.tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>`
         : '';
       const notesHtml = exp.notes ? `<div class="cell-notes">${escapeHtml(exp.notes)}</div>` : '';
+      const checked = selectedIds.has(exp.id) ? 'checked' : '';
       return `
         <tr data-expense-id="${escapeHtml(exp.id)}">
+          <td class="cell-check">
+            <input type="checkbox" class="row-select" data-select-id="${escapeHtml(exp.id)}" ${checked} aria-label="Select ${escapeHtml(exp.title)}">
+          </td>
           <th scope="row" class="cell-title">
             <div>${escapeHtml(exp.title)} <span class="pay-badge">${escapeHtml(payLabel)}</span>${recBadge}</div>
             ${tagsHtml}
@@ -64,13 +71,19 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
     <div class="card">
       <div class="list-header">
         <h2 id="expense-list-heading" class="section-title">Expenses</h2>
-        <span class="badge">${expenses.length} shown</span>
+        <div class="list-header-actions">
+          ${selectedCount > 0 ? `<button type="button" id="bulk-delete-btn" class="btn btn-sm btn-danger">Delete selected (${selectedCount})</button>` : ''}
+          <span class="badge">${expenses.length} shown</span>
+        </div>
       </div>
       <div tabindex="0" role="region" aria-labelledby="expense-list-heading" class="table-wrapper">
         <table class="expense-table">
           <caption class="visually-hidden">Recorded expenses</caption>
           <thead>
             <tr>
+              <th scope="col" class="check-col">
+                <input type="checkbox" id="select-all-expenses" ${allSelected ? 'checked' : ''} aria-label="Select all shown expenses">
+              </th>
               <th scope="col">Title</th>
               <th scope="col">Category</th>
               <th scope="col">Date</th>
@@ -87,11 +100,24 @@ export function buildExpenseListHtml({ expenses, categories, settings, totalCoun
   `;
 }
 
-export function renderExpenseList(container, { expenses, categories, settings, totalCount, onEdit, onDuplicate, onDelete }) {
+export function renderExpenseList(container, { expenses, categories, settings, totalCount, selectedIds = new Set(), onSelectToggle, onSelectAll, onBulkDelete, onEdit, onDuplicate, onDelete }) {
   if (!container) return;
-  container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount });
+  container.innerHTML = buildExpenseListHtml({ expenses, categories, settings, totalCount, selectedIds });
+
+  container.onchange = (e) => {
+    if (e.target.id === 'select-all-expenses' && onSelectAll) {
+      onSelectAll(e.target.checked, expenses.map((x) => x.id));
+      return;
+    }
+    const id = e.target.dataset?.selectId;
+    if (id && onSelectToggle) onSelectToggle(id, e.target.checked);
+  };
 
   container.onclick = (e) => {
+    if (e.target.id === 'bulk-delete-btn' && onBulkDelete) {
+      onBulkDelete([...selectedIds]);
+      return;
+    }
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const { action, id } = btn.dataset;

@@ -282,6 +282,17 @@ body {
   margin: 0;
 }
 
+.list-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.check-col,
+.cell-check {
+  width: 2.25rem;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

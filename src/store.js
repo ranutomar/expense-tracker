@@ -70,6 +70,19 @@ export function createStore({ storage, idGenerator } = {}) {
     return target;
   }
 
+  function removeExpensesBulk(ids) {
+    const idSet = new Set(ids);
+    const removed = state.expenses.filter((e) => idSet.has(e.id));
+    if (!removed.length) return [];
+    state = {
+      ...state,
+      expenses: state.expenses.filter((e) => !idSet.has(e.id)),
+    };
+    persist();
+    notify();
+    return removed;
+  }
+
   function duplicateExpense(id) {
     const target = state.expenses.find((e) => e.id === id);
     if (!target) return null;
@@ -142,6 +155,7 @@ export function createStore({ storage, idGenerator } = {}) {
     addExpense,
     editExpense,
     removeExpense,
+    removeExpensesBulk,
     duplicateExpense,
     restoreExpense,
     addCategory,

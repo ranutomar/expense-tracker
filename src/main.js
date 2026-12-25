@@ -57,6 +57,8 @@ export function initApp(doc = globalThis.document) {
     },
   });
 
+  const selectedIds = new Set();
+
   function renderAll() {
     const state = store.getState();
     const categories = store.getCategories();
@@ -65,6 +67,31 @@ export function initApp(doc = globalThis.document) {
       categories,
       settings: state.settings,
       totalCount: state.expenses.length,
+      selectedIds,
+      onSelectToggle: (id, checked) => {
+        if (checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        renderAll();
+      },
+      onSelectAll: (checked, ids) => {
+        for (const id of ids) {
+          if (checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+        }
+        renderAll();
+      },
+      onBulkDelete: async (ids) => {
+        if (!ids.length) return;
+        const ok = await confirmDialog.ask({
+          title: `Delete ${ids.length} expenses?`,
+          message: `Remove ${ids.length} selected expenses?`,
+          confirmLabel: 'Delete all',
+        });
+        if (!ok) return;
+        const removed = store.removeExpensesBulk(ids);
+        selectedIds.clear();
+        if (removed.length) toast.show(`Deleted ${removed.length} expenses.`);
+      },
       onEdit: (id) => {
         const exp = store.getState().expenses.find((e) => e.id === id);
         if (exp) editDialog.open(exp, store.getCategories());
