@@ -3,6 +3,7 @@ import { renderEntryForm } from './ui/entryForm.js';
 import { renderExpenseList } from './ui/expenseList.js';
 import { createEditDialog } from './ui/editDialog.js';
 import { createConfirmDialog } from './ui/confirmDialog.js';
+import { createToastManager } from './ui/toast.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -16,10 +17,12 @@ export function initApp(doc = globalThis.document) {
   const entrySection = doc.getElementById('entry-section');
   const listSection = doc.getElementById('list-section');
 
+  const toast = createToastManager(doc);
   const confirmDialog = createConfirmDialog(doc);
   const editDialog = createEditDialog(doc, {
     onSave: (id, values) => {
       store.editExpense(id, values);
+      toast.show('Expense updated.');
     },
   });
 
@@ -43,7 +46,17 @@ export function initApp(doc = globalThis.document) {
           message: `Remove "${exp.title}"? You can undo right after.`,
           confirmLabel: 'Delete',
         });
-        if (ok) store.removeExpense(id);
+        if (!ok) return;
+        const removed = store.removeExpense(id);
+        if (removed) {
+          toast.show(`Deleted "${removed.title}".`, {
+            actionLabel: 'Undo',
+            onAction: () => {
+              store.restoreExpense(removed);
+              toast.show(`Restored "${removed.title}".`);
+            },
+          });
+        }
       },
     });
   }
@@ -51,7 +64,8 @@ export function initApp(doc = globalThis.document) {
   renderEntryForm(entrySection, {
     categories: store.getCategories(),
     onSubmit: (values) => {
-      store.addExpense(values);
+      const added = store.addExpense(values);
+      toast.show(`Added "${added.title}".`);
     },
   });
 
