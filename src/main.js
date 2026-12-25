@@ -11,6 +11,7 @@ import { computeMonthlySummary, getNextMonthKey, getPreviousMonthKey } from './a
 import { getTodayISO } from './expense.js';
 import { renderKpiSummary } from './ui/kpiSummary.js';
 import { renderCharts } from './ui/charts.js';
+import { createDataDialog } from './ui/dataDialog.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -52,10 +53,25 @@ export function initApp(doc = globalThis.document) {
     },
   });
 
+  const dataDialog = createDataDialog(doc, {
+    getState: () => store.getState(),
+    getCategories: () => store.getCategories(),
+    getVisibleExpenses: () => filterAndSortExpenses(store.getState().expenses, filters),
+    onImportExpenses: (items) => {
+      for (const item of items) store.addExpense(item);
+    },
+    onRestoreBackup: (backup) => store.replaceState(backup),
+    onNotify: (msg) => toast.show(msg),
+  });
+
   const headerActions = doc.getElementById('header-actions');
   if (headerActions) {
-    headerActions.innerHTML = `<button type="button" id="open-categories-btn" class="btn btn-sm btn-ghost">Categories</button>`;
+    headerActions.innerHTML = `
+      <button type="button" id="open-categories-btn" class="btn btn-sm btn-ghost">Categories</button>
+      <button type="button" id="open-data-btn" class="btn btn-sm btn-ghost">Export / Import</button>
+    `;
     headerActions.querySelector('#open-categories-btn')?.addEventListener('click', () => categoryDialog.open());
+    headerActions.querySelector('#open-data-btn')?.addEventListener('click', () => dataDialog.open());
   }
 
   function renderEntry() {

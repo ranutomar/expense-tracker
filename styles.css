@@ -851,6 +851,21 @@ dialog.modal-dialog::backdrop {
   gap: 0.35rem;
 }
 
+.data-tools-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.data-tool-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.data-tool-group h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
 .cat-add-form {
   display: flex;
   gap: 0.5rem;
