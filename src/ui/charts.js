@@ -1,5 +1,29 @@
-import { getCategoryBreakdown, getDailySeries } from '../chartsData.js';
+import { getCategoryBreakdown, getDailySeries, getMonthlyTrendSeries } from '../chartsData.js';
 import { escapeHtml, formatCurrency } from '../format.js';
+
+export function buildMonthlyTrendSvg(series, { currency = 'USD', locale = 'en-US' } = {}) {
+  const maxVal = Math.max(1, ...series.map((d) => d.amount));
+  const width = 320;
+  const height = 130;
+  const barW = width / Math.max(1, series.length);
+
+  const bars = series
+    .map((d, i) => {
+      const h = (d.amount / maxVal) * (height - 26);
+      const x = (i * barW + 8).toFixed(1);
+      const y = (height - 18 - h).toFixed(1);
+      const w = Math.max(8, barW - 16).toFixed(1);
+      return `<g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" rx="4" class="bar-rect">
+          <title>${escapeHtml(d.monthKey)}: ${escapeHtml(formatCurrency(d.amount, { currency, locale }))}</title>
+        </rect>
+        <text x="${(i * barW + barW / 2).toFixed(1)}" y="${height - 4}" text-anchor="middle" class="bar-axis-label">${escapeHtml(d.monthKey.slice(5))}</text>
+      </g>`;
+    })
+    .join('');
+
+  return `<svg viewBox="0 0 ${width} ${height}" class="bar-svg" role="img" aria-label="6-month spending trend chart">${bars}</svg>`;
+}
 
 export function buildDailyBarSvg(series, { currency = 'USD', locale = 'en-US' } = {}) {
   const maxVal = Math.max(1, ...series.map((d) => d.amount));
