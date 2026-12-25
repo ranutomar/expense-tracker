@@ -143,6 +143,22 @@ export function createStore({ storage, idGenerator } = {}) {
     return created.length;
   }
 
+  function savePreset(name, filters) {
+    const clean = String(name ?? '').trim();
+    if (!clean) return null;
+    const preset = { id: `preset-${Date.now()}`, name: clean.slice(0, 28), filters: { ...filters } };
+    state = { ...state, savedPresets: [...state.savedPresets, preset] };
+    persist();
+    notify();
+    return preset;
+  }
+
+  function removePreset(id) {
+    state = { ...state, savedPresets: state.savedPresets.filter((p) => p.id !== id) };
+    persist();
+    notify();
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -160,6 +176,8 @@ export function createStore({ storage, idGenerator } = {}) {
     restoreExpense,
     addCategory,
     removeCategory,
+    savePreset,
+    removePreset,
     runRecurring,
     subscribe,
   };

@@ -2,7 +2,7 @@ import { escapeHtml } from '../format.js';
 import { PAYMENT_METHODS } from '../expense.js';
 import { countActiveFilters, createDefaultFilters, getDatePresetRange } from '../filters.js';
 
-export function renderFilterBar(container, { filters, categories = [], onChange }) {
+export function renderFilterBar(container, { filters, categories = [], presets = [], onChange, onSavePreset, onRemovePreset }) {
   if (!container) return;
   const catOptions = categories
     .map((c) => `<option value="${escapeHtml(c.id)}" ${filters.category === c.id ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`)
@@ -79,11 +79,24 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
               </div>
             </div>
             <div class="field filter-clear-field">
-              <button type="button" id="clear-filters-btn" class="btn btn-sm btn-ghost" ${activeCount === 0 ? 'disabled' : ''}>
-                Clear filters${activeCount > 0 ? ` (${activeCount})` : ''}
-              </button>
+              <div class="row-actions">
+                <button type="button" id="save-preset-btn" class="btn btn-sm btn-ghost" ${activeCount === 0 ? 'disabled' : ''}>Save view</button>
+                <button type="button" id="clear-filters-btn" class="btn btn-sm btn-ghost" ${activeCount === 0 ? 'disabled' : ''}>
+                  Clear${activeCount > 0 ? ` (${activeCount})` : ''}
+                </button>
+              </div>
             </div>
           </div>
+          ${presets.length ? `
+            <div class="preset-chips" role="group" aria-label="Saved filter views">
+              ${presets.map((p) => `
+                <span class="saved-preset-chip">
+                  <button type="button" class="chip-btn" data-apply-preset="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>
+                  <button type="button" class="chip-del" data-del-preset="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.name)}">×</button>
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
         </form>
       </search>
     </div>
@@ -107,8 +120,29 @@ export function renderFilterBar(container, { filters, categories = [], onChange 
 
   container.querySelector('#clear-filters-btn')?.addEventListener('click', () => {
     const reset = createDefaultFilters();
-    renderFilterBar(container, { filters: reset, categories, onChange });
+    renderFilterBar(container, { filters: reset, categories, presets, onChange, onSavePreset, onRemovePreset });
     onChange(reset);
+  });
+
+  container.querySelector('#save-preset-btn')?.addEventListener('click', () => {
+    if (onSavePreset) onSavePreset(filters);
+  });
+
+  form?.addEventListener('click', (e) => {
+    const applyBtn = e.target.closest('button[data-apply-preset]');
+    if (applyBtn) {
+      const p = presets.find((item) => item.id === applyBtn.dataset.applyPreset);
+      if (p) {
+        const next = { ...createDefaultFilters(), ...p.filters };
+        renderFilterBar(container, { filters: next, categories, presets, onChange, onSavePreset, onRemovePreset });
+        onChange(next);
+      }
+      return;
+    }
+    const delBtn = e.target.closest('button[data-del-preset]');
+    if (delBtn && onRemovePreset) {
+      onRemovePreset(delBtn.dataset.delPreset);
+    }
   });
 
   form?.addEventListener('click', (e) => {

@@ -67,9 +67,22 @@ export function initApp(doc = globalThis.document) {
     renderFilterBar(filtersSection, {
       filters,
       categories: store.getCategories(),
+      presets: store.getState().savedPresets,
       onChange: (next) => {
         filters = next;
         renderAll();
+      },
+      onSavePreset: (current) => {
+        const label = current.category !== 'all' ? current.category : (current.query || 'Custom view');
+        const saved = store.savePreset(label, current);
+        if (saved) {
+          toast.show(`Saved view "${saved.name}".`);
+          renderFilters();
+        }
+      },
+      onRemovePreset: (id) => {
+        store.removePreset(id);
+        renderFilters();
       },
     });
   }
