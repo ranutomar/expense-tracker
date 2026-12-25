@@ -177,6 +177,19 @@ export function createStore({ storage, idGenerator } = {}) {
     notify();
   }
 
+  function replaceState(nextData) {
+    state = {
+      ...createDefaultState(),
+      ...nextData,
+      settings: {
+        ...createDefaultState().settings,
+        ...(nextData.settings || {}),
+      },
+    };
+    persist();
+    notify();
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -198,6 +211,7 @@ export function createStore({ storage, idGenerator } = {}) {
     removePreset,
     setMonthlyBudget,
     setCategoryBudget,
+    replaceState,
     runRecurring,
     subscribe,
   };
