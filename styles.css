@@ -215,6 +215,24 @@ body {
   color: var(--danger);
 }
 
+.budget-alert {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.budget-alert-warn {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
+}
+
+.budget-alert-over {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);

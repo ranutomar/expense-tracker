@@ -19,6 +19,11 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
 
   const pct = Math.min(100, Math.round(summary.budgetPct));
   const statusClass = summary.budgetPct >= 100 ? 'budget-over' : summary.budgetPct >= 80 ? 'budget-warn' : 'budget-ok';
+  const alertHtml = summary.budget > 0 && summary.budgetPct >= 100
+    ? `<div class="budget-alert budget-alert-over" role="status">Budget exceeded by ${escapeHtml(formatCurrency(Math.abs(summary.remaining), { currency, locale }))}.</div>`
+    : summary.budget > 0 && summary.budgetPct >= 80
+      ? `<div class="budget-alert budget-alert-warn" role="status">Approaching monthly limit (${summary.budgetPct.toFixed(0)}% used).</div>`
+      : '';
   const catBudgets = Object.entries(settings?.categoryBudgets || {}).filter(([, cap]) => Number(cap) > 0);
   const catBudgetsHtml = catBudgets.length
     ? `<div class="cat-budget-strip">${catBudgets.map(([catId, cap]) => {
@@ -76,6 +81,7 @@ export function renderKpiSummary(container, { summary, categories, settings, onB
           <progress class="budget-progress ${statusClass}" max="100" value="${pct}"></progress>
         </div>
       ` : ''}
+      ${alertHtml}
       ${catBudgetsHtml}
     </div>
   `;
