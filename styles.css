@@ -57,6 +57,12 @@ body {
   gap: 1rem;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -962,6 +968,14 @@ dialog.modal-dialog::backdrop {
   border-radius: 0.35rem;
   background: var(--surface);
   color: var(--text);
+}
+
+@media (pointer: coarse) {
+  .field input,
+  .field select,
+  .btn {
+    min-height: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
