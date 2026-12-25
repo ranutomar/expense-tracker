@@ -10,6 +10,7 @@ import { renderFilterBar } from './ui/filterBar.js';
 import { computeMonthlySummary, getNextMonthKey, getPreviousMonthKey } from './analytics.js';
 import { getTodayISO } from './expense.js';
 import { renderKpiSummary } from './ui/kpiSummary.js';
+import { renderCharts } from './ui/charts.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
