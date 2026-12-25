@@ -5,6 +5,8 @@ import { createEditDialog } from './ui/editDialog.js';
 import { createConfirmDialog } from './ui/confirmDialog.js';
 import { createToastManager } from './ui/toast.js';
 import { createCategoryDialog } from './ui/categoryDialog.js';
+import { createDefaultFilters, filterAndSortExpenses } from './filters.js';
+import { renderFilterBar } from './ui/filterBar.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -17,7 +19,9 @@ export function initApp(doc = globalThis.document) {
   const store = createStore();
   store.runRecurring();
   const entrySection = doc.getElementById('entry-section');
+  const filtersSection = doc.getElementById('filters-section');
   const listSection = doc.getElementById('list-section');
+  let filters = createDefaultFilters();
 
   const toast = createToastManager(doc);
   const confirmDialog = createConfirmDialog(doc);
@@ -59,11 +63,22 @@ export function initApp(doc = globalThis.document) {
 
   const selectedIds = new Set();
 
+  function renderFilters() {
+    renderFilterBar(filtersSection, {
+      filters,
+      onChange: (next) => {
+        filters = next;
+        renderAll();
+      },
+    });
+  }
+
   function renderAll() {
     const state = store.getState();
     const categories = store.getCategories();
+    const visibleExpenses = filterAndSortExpenses(state.expenses, filters);
     renderExpenseList(listSection, {
-      expenses: state.expenses,
+      expenses: visibleExpenses,
       categories,
       settings: state.settings,
       totalCount: state.expenses.length,
@@ -124,9 +139,17 @@ export function initApp(doc = globalThis.document) {
   }
 
   renderEntry();
+  renderFilters();
 
   store.subscribe(renderAll);
   renderAll();
+
+  doc.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(doc.activeElement?.tagName)) {
+      e.preventDefault();
+      doc.getElementById('filter-query')?.focus();
+    }
+  });
 
   return store;
 }
