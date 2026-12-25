@@ -266,9 +266,16 @@ export function initApp(doc = globalThis.document) {
   renderAll();
 
   doc.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(doc.activeElement?.tagName)) {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(doc.activeElement?.tagName)) return;
+    if (e.key === '/') {
       e.preventDefault();
       doc.getElementById('filter-query')?.focus();
+    } else if (e.key === 'n') {
+      e.preventDefault();
+      doc.getElementById('exp-title')?.focus();
+    } else if (e.key === '?') {
+      e.preventDefault();
+      toast.show('Shortcuts: / Search • n New expense • Esc Close modal');
     }
   });
 
