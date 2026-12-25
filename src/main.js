@@ -7,6 +7,8 @@ import { createToastManager } from './ui/toast.js';
 import { createCategoryDialog } from './ui/categoryDialog.js';
 import { createDefaultFilters, filterAndSortExpenses } from './filters.js';
 import { renderFilterBar } from './ui/filterBar.js';
+import { computeMonthlySummary } from './analytics.js';
+import { renderKpiSummary } from './ui/kpiSummary.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -18,6 +20,7 @@ export function initApp(doc = globalThis.document) {
 
   const store = createStore();
   store.runRecurring();
+  const kpiSection = doc.getElementById('kpi-section');
   const entrySection = doc.getElementById('entry-section');
   const filtersSection = doc.getElementById('filters-section');
   const listSection = doc.getElementById('list-section');
@@ -92,6 +95,10 @@ export function initApp(doc = globalThis.document) {
   function renderAll() {
     const state = store.getState();
     const categories = store.getCategories();
+    const summary = computeMonthlySummary(state.expenses, {
+      monthlyBudget: state.settings.monthlyBudget,
+    });
+    renderKpiSummary(kpiSection, { summary, categories, settings: state.settings });
     const visibleExpenses = filterAndSortExpenses(state.expenses, filters);
     renderExpenseList(listSection, {
       expenses: visibleExpenses,
