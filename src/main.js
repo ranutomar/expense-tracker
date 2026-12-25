@@ -4,6 +4,7 @@ import { renderExpenseList } from './ui/expenseList.js';
 import { createEditDialog } from './ui/editDialog.js';
 import { createConfirmDialog } from './ui/confirmDialog.js';
 import { createToastManager } from './ui/toast.js';
+import { createCategoryDialog } from './ui/categoryDialog.js';
 
 export const APP_INFO = {
   name: 'Expense Tracker',
@@ -19,6 +20,35 @@ export function initApp(doc = globalThis.document) {
 
   const toast = createToastManager(doc);
   const confirmDialog = createConfirmDialog(doc);
+  const categoryDialog = createCategoryDialog(doc, {
+    getCategories: () => store.getCategories(),
+    onAdd: (cat) => {
+      store.addCategory(cat);
+      toast.show(`Category "${cat.name}" added.`);
+      renderEntry();
+    },
+    onRemove: (id) => {
+      store.removeCategory(id);
+      toast.show('Category removed.');
+      renderEntry();
+    },
+  });
+
+  const headerActions = doc.getElementById('header-actions');
+  if (headerActions) {
+    headerActions.innerHTML = `<button type="button" id="open-categories-btn" class="btn btn-sm btn-ghost">Categories</button>`;
+    headerActions.querySelector('#open-categories-btn')?.addEventListener('click', () => categoryDialog.open());
+  }
+
+  function renderEntry() {
+    renderEntryForm(entrySection, {
+      categories: store.getCategories(),
+      onSubmit: (values) => {
+        const added = store.addExpense(values);
+        toast.show(`Added "${added.title}".`);
+      },
+    });
+  }
   const editDialog = createEditDialog(doc, {
     onSave: (id, values) => {
       store.editExpense(id, values);
@@ -61,13 +91,7 @@ export function initApp(doc = globalThis.document) {
     });
   }
 
-  renderEntryForm(entrySection, {
-    categories: store.getCategories(),
-    onSubmit: (values) => {
-      const added = store.addExpense(values);
-      toast.show(`Added "${added.title}".`);
-    },
-  });
+  renderEntry();
 
   store.subscribe(renderAll);
   renderAll();

@@ -462,6 +462,45 @@ dialog.modal-dialog::backdrop {
   gap: 0.35rem;
 }
 
+.cat-add-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cat-icon-input {
+  width: 3.2rem;
+  text-align: center;
+  padding: 0.4rem;
+}
+
+.cat-color-input {
+  width: 2.6rem;
+  height: 2.4rem;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: transparent;
+}
+
+.cat-manage-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.cat-manage-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
