@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../src/store.js';
 import { createMemoryStorage } from '../src/storage.js';
+import { buildSampleExpenses } from '../src/sampleData.js';
 
 test('store adds, edits, removes, and restores expenses with persistence', () => {
   const mem = createMemoryStorage();
@@ -32,5 +33,14 @@ test('store adds, edits, removes, and restores expenses with persistence', () =>
   assert.equal(custom.id, 'pets');
   store.addExpense({ title: 'Vet', amount: 30, date: '2026-04-03', category: 'pets' });
   assert.equal(store.removeCategory('pets'), true);
-  assert.equal(store.getState().expenses[1].category, 'other');
+  assert.equal(store.getState().expenses[0].category, 'other');
+
+  store.setCurrency('INR');
+  assert.equal(store.getState().settings.currency, 'INR');
+  assert.equal(store.getState().settings.locale, 'en-IN');
+
+  const sample = buildSampleExpenses(new Date(2026, 3, 15));
+  assert.ok(sample.length >= 6);
+  store.clearAllData();
+  assert.equal(store.getState().expenses.length, 0);
 });
