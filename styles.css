@@ -499,6 +499,12 @@ body {
   flex-shrink: 0;
 }
 
+.donut-center-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
 .chart-legend {
   flex: 1 1 180px;
   display: grid;

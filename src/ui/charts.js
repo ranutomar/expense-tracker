@@ -50,7 +50,7 @@ export function buildDailyBarSvg(series, { currency = 'USD', locale = 'en-US' } 
   </svg>`;
 }
 
-export function buildCategoryDonutSvg(breakdown) {
+export function buildCategoryDonutSvg(breakdown, totalLabel = '') {
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -70,7 +70,10 @@ export function buildCategoryDonutSvg(breakdown) {
     })
     .join('');
 
-  return `<svg viewBox="0 0 150 150" class="donut-svg" role="img" aria-label="Spending by category chart">${segments}</svg>`;
+  return `<svg viewBox="0 0 150 150" class="donut-svg" role="img" aria-label="Spending by category chart">
+    ${segments}
+    ${totalLabel ? `<text x="75" y="79" text-anchor="middle" class="donut-center-text">${escapeHtml(totalLabel)}</text>` : ''}
+  </svg>`;
 }
 
 export function renderCharts(container, { expenses, categories, monthKey, settings, onCategoryClick }) {
@@ -88,6 +91,7 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
   const currency = settings?.currency || 'USD';
   const locale = settings?.locale || 'en-US';
   const breakdown = getCategoryBreakdown(expenses, categories);
+  const totalAmount = expenses.reduce((s, e) => s + e.amount, 0);
   const dailySeries = getDailySeries(expenses, monthKey);
 
   const legendHtml = breakdown
@@ -105,7 +109,7 @@ export function renderCharts(container, { expenses, categories, monthKey, settin
       <section class="card chart-card" aria-label="Category breakdown">
         <h2 class="section-title">By Category</h2>
         <div class="donut-wrap">
-          ${buildCategoryDonutSvg(breakdown)}
+          ${buildCategoryDonutSvg(breakdown, formatCurrency(totalAmount, { currency, locale }))}
           <div class="chart-legend">${legendHtml}</div>
         </div>
       </section>
