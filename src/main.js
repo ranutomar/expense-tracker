@@ -12,6 +12,7 @@ import { getTodayISO } from './expense.js';
 import { renderKpiSummary } from './ui/kpiSummary.js';
 import { renderCharts } from './ui/charts.js';
 import { createDataDialog } from './ui/dataDialog.js';
+import { createSettingsDialog } from './ui/settingsDialog.js';
 import { buildSampleExpenses } from './sampleData.js';
 
 export const APP_INFO = {
@@ -70,14 +71,35 @@ export function initApp(doc = globalThis.document) {
     onNotify: (msg) => toast.show(msg),
   });
 
+  const settingsDialog = createSettingsDialog(doc, {
+    getSettings: () => store.getState().settings,
+    onCurrencyChange: (code) => {
+      const cur = store.setCurrency(code);
+      toast.show(`Currency set to ${cur.code}.`);
+    },
+    onClearAll: async () => {
+      const ok = await confirmDialog.ask({
+        title: 'Clear all data?',
+        message: 'This removes all expenses, custom categories, and budgets.',
+        confirmLabel: 'Clear everything',
+      });
+      if (!ok) return false;
+      store.clearAllData();
+      toast.show('All data cleared.');
+      return true;
+    },
+  });
+
   const headerActions = doc.getElementById('header-actions');
   if (headerActions) {
     headerActions.innerHTML = `
       <button type="button" id="open-categories-btn" class="btn btn-sm btn-ghost">Categories</button>
       <button type="button" id="open-data-btn" class="btn btn-sm btn-ghost">Export / Import</button>
+      <button type="button" id="open-settings-btn" class="btn btn-sm btn-ghost">Settings</button>
     `;
     headerActions.querySelector('#open-categories-btn')?.addEventListener('click', () => categoryDialog.open());
     headerActions.querySelector('#open-data-btn')?.addEventListener('click', () => dataDialog.open());
+    headerActions.querySelector('#open-settings-btn')?.addEventListener('click', () => settingsDialog.open());
   }
 
   function renderEntry() {
