@@ -159,6 +159,14 @@ export function createStore({ storage, idGenerator } = {}) {
     notify();
   }
 
+  function setMonthlyBudget(amount) {
+    const val = Math.max(0, Math.round((Number(amount) || 0) * 100) / 100);
+    state = { ...state, settings: { ...state.settings, monthlyBudget: val } };
+    persist();
+    notify();
+    return val;
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -178,6 +186,7 @@ export function createStore({ storage, idGenerator } = {}) {
     removeCategory,
     savePreset,
     removePreset,
+    setMonthlyBudget,
     runRecurring,
     subscribe,
   };

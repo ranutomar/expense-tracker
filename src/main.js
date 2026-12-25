@@ -98,7 +98,15 @@ export function initApp(doc = globalThis.document) {
     const summary = computeMonthlySummary(state.expenses, {
       monthlyBudget: state.settings.monthlyBudget,
     });
-    renderKpiSummary(kpiSection, { summary, categories, settings: state.settings });
+    renderKpiSummary(kpiSection, {
+      summary,
+      categories,
+      settings: state.settings,
+      onBudgetSave: (val) => {
+        const saved = store.setMonthlyBudget(val);
+        toast.show(saved > 0 ? `Monthly budget set to ${saved}.` : 'Monthly budget cleared.');
+      },
+    });
     const visibleExpenses = filterAndSortExpenses(state.expenses, filters);
     renderExpenseList(listSection, {
       expenses: visibleExpenses,
